@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Bot, Home as HomeIcon, Cpu, Plug, Compass, Menu, X, FolderOpen, LogIn, LogOut } from 'lucide-react';
+import { Bot, Home as HomeIcon, Cpu, Plug, Compass, Menu, X, FolderOpen, LogIn, LogOut, BookOpen } from 'lucide-react';
 import { useRoute, href } from './lib/router.js';
 import Home from './pages/Home.jsx';
 import CodeConnect from './pages/CodeConnect.jsx';
 import Tutorial from './pages/Tutorial.jsx';
 import Guide from './pages/Guide.jsx';
+import Materials from './pages/Materials.jsx';
 import View from './pages/View.jsx';
 import MyDesigns from './pages/MyDesigns.jsx';
 import { isFirebaseEnabled, useAuth, signIn, signOut } from './lib/firebase.js';
@@ -15,6 +16,7 @@ const NAV = [
   { to: '/connect', label: '코드 커넥트', icon: Cpu, primary: true },
   { to: '/tutorial', label: '연결 튜토리얼', icon: Plug, primary: true },
   { to: '/guide', label: '수업 설계 가이드', icon: Compass },
+  { to: '/materials', label: '수업 자료', icon: BookOpen, primary: true },
 ];
 
 export default function App() {
@@ -28,6 +30,7 @@ export default function App() {
   if (route.segs[0] === 'connect') page = <CodeConnect route={route} />;
   else if (route.segs[0] === 'tutorial') page = <Tutorial route={route} />;
   else if (route.segs[0] === 'guide') page = <Guide route={route} />;
+  else if (route.segs[0] === 'materials') page = <Materials route={route} />;
   else if (route.segs[0] === 'view' || route.segs[0] === 'd') page = <View route={route} />;
   else if (route.segs[0] === 'mine') page = <MyDesigns route={route} />;
   else page = <Home route={route} />;
