@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, Sparkles, AlertTriangle, Eye, LayoutTemplate, X } from 'lucide-react';
+import { Bot, Sparkles, AlertTriangle, Eye, LayoutTemplate, X, Check } from 'lucide-react';
 import { HARDWARE, HARDWARE_MAP } from '../data/hardware.js';
 import { TEMPLATES } from '../lib/knowledge.js';
 import { SAMPLES } from '../data/samples.js';
@@ -9,7 +9,8 @@ import { checkLevels } from '../lib/levelRules.js';
 import ResultView from '../components/ResultView.jsx';
 import SpecCard from '../components/SpecCard.jsx';
 
-const LOADING_MSGS = ['교구 사양서를 펼치는 중…', '카탈로그에서 실제 블록만 고르는 중…', '기초·기본·심화 3단계로 나누는 중…', '선생님 해설을 쓰는 중…', '블록에서 텍스트 코드를 변환하는 중…'];
+// 기다리는 동안 AI가 하는 일을 순서대로 보여준다(시간 기준 안내 — 마지막 단계에서 결과를 기다림)
+const LOADING_MSGS = ['교구 사양서 펼치기', '카탈로그에서 실제 블록만 고르기', '기초·기본·심화 3단계로 나누기', '선생님 해설 쓰기', '블록 규칙 검사 · 코드 변환'];
 
 export default function CodeConnect({ route }) {
   const initialHw = HARDWARE_MAP[route.query.hw] ? route.query.hw : 'hamster';
@@ -28,10 +29,21 @@ export default function CodeConnect({ route }) {
   const [result, setResult] = useState(null);
   const [showAdv, setShowAdv] = useState(false);
   const resultRef = useRef(null);
+  const busyRef = useRef(null);
+  useEffect(() => { if (busy) setTimeout(() => busyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); }, [busy]);
   useEffect(() => { if (result && resultRef.current) setTimeout(() => resultRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }, [result?.title, result?.sample]);
 
   useEffect(() => { setPlatformKey(HARDWARE_MAP[hwId].defaultPlatform); }, [hwId]);
-  useEffect(() => { if (!busy) return; const t = setInterval(() => setMsgIdx((i) => (i + 1) % LOADING_MSGS.length), 1400); return () => clearInterval(t); }, [busy]);
+  useEffect(() => { if (!busy) return undefined; setMsgIdx(0); const t = setInterval(() => setMsgIdx((i) => Math.min(i + 1, LOADING_MSGS.length - 1)), 1600); return () => clearInterval(t); }, [busy]);
+  // 뒤로 가기: 결과 화면에서는 사이트를 떠나지 않고 입력 화면으로 돌아온다
+  const hasResult = !!result;
+  useEffect(() => {
+    if (!hasResult) return undefined;
+    if (!window.history.state?.paccResult) window.history.pushState({ paccResult: 1 }, '');
+    const onPop = (e) => { if (!e.state?.paccResult) { setResult(null); window.scrollTo({ top: 0 }); } };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [hasResult]);
   useEffect(() => { if (route.query.hw && HARDWARE_MAP[route.query.hw]) setHwId(route.query.hw); if (route.query.idea) setIdea(route.query.idea); }, [route.query.hw, route.query.idea]);
   const templates = useMemo(() => TEMPLATES[hwId] || [], [hwId]);
 
@@ -105,6 +117,7 @@ export default function CodeConnect({ route }) {
 
   return (
     <div className="space-y-8">
+      <h1 className="sr-only">코드 커넥트 — 아이디어를 실제 교구 블록으로 설계</h1>
       {/* 하드웨어 선택 */}
       <section className="flex gap-3 overflow-x-auto scrollbar-thin pb-1 no-print">
         {HARDWARE.map((h) => (
@@ -116,7 +129,7 @@ export default function CodeConnect({ route }) {
       </section>
 
       {/* 입력 */}
-      <section className="card p-6 md:p-8 relative overflow-hidden">
+      <section className="card p-6 md:p-8 relative overflow-hidden no-print">
         <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full opacity-15 blur-2xl" style={{ background: hw.gradient }} />
         <div className="relative grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-4">
@@ -150,11 +163,22 @@ export default function CodeConnect({ route }) {
 
       {/* 상태 */}
       {busy && (
-        <div className="card p-10 text-center">
-          <div className="mx-auto w-16 h-16 rounded-3xl grid place-items-center text-white animate-bounce" style={{ background: hw.gradient }}><Bot className="w-9 h-9" /></div>
-          <p className="mt-4 text-xl font-extrabold">인공지능 쌤이 {hw.short} 블록을 조립하고 있어요!</p>
-          <p className="text-slate-500 mt-1 font-medium">{LOADING_MSGS[msgIdx]}</p>
-          <div className="mt-6 grid md:grid-cols-3 gap-4 max-w-3xl mx-auto">{[0, 1, 2].map((i) => <div key={i} className="h-28 rounded-2xl shimmer" />)}</div>
+        <div ref={busyRef} className="card p-7 md:p-10 no-print" role="status" aria-live="polite">
+          <div className="flex items-center gap-4 max-w-xl mx-auto">
+            <div className="w-14 h-14 rounded-3xl grid place-items-center text-white animate-bounce shrink-0" style={{ background: hw.gradient }}><Bot className="w-8 h-8" /></div>
+            <div><p className="text-lg md:text-xl font-extrabold leading-snug">인공지능 쌤이 {hw.short} 블록을 조립하고 있어요!</p><p className="text-sm text-slate-500 mt-0.5">보통 10초 안팎 걸려요.</p></div>
+          </div>
+          <ol className="mt-6 max-w-xl mx-auto space-y-2">
+            {LOADING_MSGS.map((m, i) => {
+              const done = i < msgIdx; const now = i === msgIdx;
+              return (
+                <li key={m} className={`flex items-center gap-3 rounded-2xl px-4 py-2.5 text-sm font-bold transition ${now ? 'bg-lime-50 text-slate-900 ring-2 ring-lime-300' : done ? 'text-slate-600' : 'text-slate-400'}`}>
+                  <span className={`w-6 h-6 rounded-full grid place-items-center text-[11px] font-black shrink-0 ${done ? 'bg-lime-500 text-white' : now ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-500'}`}>{done ? <Check className="w-3.5 h-3.5" /> : now ? <span className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin" /> : i + 1}</span>
+                  {m}{now ? '…' : ''}
+                </li>
+              );
+            })}
+          </ol>
         </div>
       )}
       {error && !busy && (
@@ -184,7 +208,7 @@ export default function CodeConnect({ route }) {
         </div>
       )}
       {toast && (
-        <div role="status" aria-live="polite" className="fixed z-50 left-1/2 -translate-x-1/2 bottom-5 w-[min(92vw,560px)] rounded-2xl bg-[#0b1220] text-white shadow-2xl px-4 py-3 flex gap-3 items-start pop no-print">
+        <div role="status" aria-live="polite" className="fixed z-50 left-1/2 -translate-x-1/2 bottom-24 lg:bottom-5 w-[min(92vw,560px)] rounded-2xl bg-[#0b1220] text-white shadow-2xl px-4 py-3 flex gap-3 items-start pop no-print">
           <AlertTriangle className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
           <p className="text-sm leading-relaxed flex-1">{toast}</p>
           <button onClick={() => setToast('')} aria-label="알림 닫기" className="text-slate-300 hover:text-white"><X className="w-5 h-5" /></button>

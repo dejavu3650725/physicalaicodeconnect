@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Copy, Check, Info } from 'lucide-react';
 import { compileTree, PLATFORMS } from '../blocks/engine.js';
+import { copyText } from '../lib/share.js';
 
 function highlight(code, langKey) {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -26,14 +27,15 @@ export default function CodePanel({ platformKey, blocks, minHeight = 260 }) {
   const [copied, setCopied] = useState(false);
   const out = useMemo(() => compileTree(platformKey, blocks || [], langKey), [platformKey, blocks, langKey]);
   const lang = plat.langs.find((l) => l.key === langKey) || plat.langs[0];
-  const copy = async () => { try { await navigator.clipboard.writeText(out.code); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* ignore */ } };
+  const [copyFail, setCopyFail] = useState(false);
+  const copy = async () => { const ok = await copyText(out.code); setCopied(ok); setCopyFail(!ok); setTimeout(() => { setCopied(false); setCopyFail(false); }, ok ? 1800 : 4000); };
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="seg">
           {plat.langs.map((l) => <button key={l.key} className={langKey === l.key ? 'on' : ''} onClick={() => setLangKey(l.key)}>{l.label}</button>)}
         </div>
-        <button onClick={copy} className="btn btn-dark !py-2 !px-3 text-xs">{copied ? <><Check className="w-4 h-4 text-lime-300" /> 복사 완료!</> : <><Copy className="w-4 h-4" /> 코드 복사</>}</button>
+        <button onClick={copy} className="btn btn-dark !py-2 !px-3 text-xs">{copied ? <><Check className="w-4 h-4 text-lime-300" /> 복사 완료!</> : copyFail ? <>복사가 막혔어요 — 코드를 길게 눌러 선택하세요</> : <><Copy className="w-4 h-4" /> 코드 복사</>}</button>
       </div>
       <div className="code-dark p-4 overflow-x-auto scrollbar-thin" style={{ minHeight }}>
         <pre className="whitespace-pre" dangerouslySetInnerHTML={{ __html: highlight(out.code, langKey) }} />

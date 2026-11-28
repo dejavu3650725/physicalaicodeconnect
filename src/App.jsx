@@ -35,7 +35,15 @@ export default function App() {
   else if (route.segs[0] === 'materials') page = <Materials route={route} />;
   else if (route.segs[0] === 'view' || route.segs[0] === 'd') page = <View route={route} />;
   else if (route.segs[0] === 'mine') page = <MyDesigns route={route} />;
-  else page = <Home route={route} />;
+  else if (route.segs.length === 0) page = <Home route={route} />;
+  else page = (
+    <div className="card p-10 text-center space-y-4 max-w-xl mx-auto">
+      <p className="text-5xl">🧭</p>
+      <h1 className="text-2xl font-black">없는 페이지예요</h1>
+      <p className="text-slate-600">주소가 바뀌었거나 잘못 입력됐을 수 있어요.</p>
+      <div className="flex flex-wrap justify-center gap-3"><a href={href('/')} className="btn btn-ghost">첫 화면으로</a><a href={href('/connect')} className="btn btn-primary">코드 커넥트 시작</a></div>
+    </div>
+  );
 
   const linkCls = (n) => {
     if (active(n.to)) return 'bg-lime-400 text-[#0b1220] shadow-[0_6px_18px_-6px_rgba(163,230,53,.8)]';

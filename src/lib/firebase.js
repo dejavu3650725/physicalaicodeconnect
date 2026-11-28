@@ -44,7 +44,20 @@ export function useAuth() {
   return state;
 }
 
+/** 카카오톡·네이버 등 앱 안 브라우저 — 구글이 이런 곳에서의 로그인을 막는다 */
+export function inAppBrowser() {
+  const ua = typeof navigator === 'undefined' ? '' : navigator.userAgent;
+  if (/KAKAOTALK/i.test(ua)) return 'kakao';
+  if (/NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|Line\/|DaumApps|everytimeApp|BAND\//i.test(ua)) return 'other';
+  return null;
+}
+/** 지금 페이지를 기기의 기본 브라우저로 여는 주소(카카오톡만 지원). 없으면 null */
+export function externalBrowserUrl() {
+  return inAppBrowser() === 'kakao' ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(window.location.href) : null;
+}
+
 export async function signIn() {
+  if (inAppBrowser()) { const e = new Error('이 앱 안의 브라우저에서는 구글 로그인이 막혀 있어요. 크롬·사파리·삼성 인터넷 같은 기본 브라우저로 열어 주세요.'); e.code = 'pacc/in-app-browser'; throw e; }
   if (!(await ready())) throw new Error('Firebase가 설정되지 않았습니다.');
   const provider = new F.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
@@ -81,7 +94,7 @@ export async function getDesign(id) {
   return { id: snap.id, meta: d, result: JSON.parse(d.data) };
 }
 
-export async function listMyDesigns(max = 50) {
+export async function listMyDesigns(max = 300) {
   await ready(); const u = currentUser(); if (!db || !u) return [];
   // 복합 인덱스 없이 동작하도록 where 만 쓰고 정렬은 클라이언트에서
   const q = F.query(F.collection(db, COL), F.where('ownerUid', '==', u.uid), F.limit(max));

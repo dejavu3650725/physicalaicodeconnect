@@ -1,9 +1,9 @@
-import React, { useMemo, useState } from 'react';
-import { Layers, Code2, ListOrdered, Settings2, Sparkles, Lightbulb, Send, CheckCircle2, AlertTriangle, Wand2, Globe2, ArrowRightLeft, Printer, RefreshCw, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Layers, Code2, ListOrdered, Settings2, Sparkles, Lightbulb, Send, CheckCircle2, AlertTriangle, Wand2, Globe2, ArrowRightLeft, Printer, RefreshCw, ShieldCheck, Maximize2, Minimize2, Play, ChevronLeft, ChevronRight, PartyPopper } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
 import CodePanel from './CodePanel.jsx';
 import ShareBar from './ShareBar.jsx';
-import { blockCaption, countBlocks, getBlockDef, PLATFORMS } from '../blocks/engine.js';
+import { blockCaption, compileTree, countBlocks, getBlockDef, PLATFORMS } from '../blocks/engine.js';
 import { LEVELS } from '../data/hardware.js';
 import { toGroundTest, GROUND_LEGEND } from '../lib/groundTest.js';
 import { normalizeTree } from '../blocks/engine.js';
@@ -33,10 +33,34 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
   const [fbView, setFbView] = useState('block');
   const lv = result.levels[level] || result.levels.basic;
   const [ground, setGround] = useState(false);
+  // 휴대폰: 한 번에 한 구역만(아래 탭 바로 전환) · PC: 전부 펼치고 탭은 바로가기
+  const [section, setSection] = useState('block');
+  const [big, setBig] = useState(false); // 수업용 크게 보기(프로젝터)
+  const barRef = useRef(null);
+  const SECTIONS = [
+    { key: 'block', label: '블록', icon: Layers },
+    { key: 'explain', label: '해설', icon: Sparkles },
+    { key: 'plan', label: '수업안', icon: Route },
+    ...(onFeedback ? [{ key: 'idea', label: '아이디어', icon: Send }] : []),
+  ];
+  const goSection = (key) => {
+    setSection(key);
+    const wide = window.matchMedia('(min-width: 1024px)').matches;
+    // 화면이 바뀐 뒤에 위치를 맞춘다
+    setTimeout(() => { (wide ? document.getElementById('sec-' + key) : barRef.current)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+  };
+  const off = (key) => (section === key ? '' : 'sec-off');
+  useEffect(() => {
+    if (!big) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setBig(false);
+    window.addEventListener('keydown', onKey); document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [big]);
   const isDrone = platformKey === 'entry-tory';
   const groundData = useMemo(() => (isDrone ? (() => { const g = toGroundTest(lv.blocks); return { ...g, blocks: normalizeTree(platformKey, g.blocks, []) }; })() : null), [isDrone, platformKey, lv.blocks]);
   const shown = ground && groundData ? groundData.blocks : lv.blocks;
   const steps = useMemo(() => linearize(platformKey, shown), [platformKey, shown]);
+  const printCode = useMemo(() => { try { const lang = PLATFORMS[platformKey].langs[0]; return { label: lang.label, code: compileTree(platformKey, shown || [], lang.key).code }; } catch { return null; } }, [platformKey, shown]);
   const unknown = (lv.issues || []).filter((i) => i.kind === 'unknown_block' || i.kind === 'unknown_value');
   const check = result.check?.[level];
   const L = LEVELS.find((l) => l.key === level);
@@ -64,10 +88,11 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
             </div>
             <h2 className="text-2xl md:text-3xl font-black tracking-tight">“{result.title}”</h2>
             <p className="text-slate-600 mt-2 font-medium leading-relaxed">{result.summary}</p>
+            <p className="print-only mt-2 text-sm font-bold text-slate-700">인쇄 단계: {L?.full} · {PLATFORMS[platformKey].tool}{ground ? ' · 지상 테스트 버전' : ''}</p>
           </div>
         </div>
         {/* 수준별 단계 선택 — 수준별 수업의 핵심 */}
-        <div className="relative mt-6">
+        <div className="relative mt-6 no-print">
           <div className="flex items-center gap-2 mb-2"><span className="text-[11px] font-black tracking-widest text-slate-600 uppercase shrink-0">수준별 단계 선택</span><span className="text-[11px] font-bold text-slate-500 hidden sm:inline">· 학생 수준에 맞는 단계를 고르면 블록·코드·수업 흐름이 함께 바뀝니다</span></div>
           <div className="grid grid-cols-3 gap-2 md:gap-3" role="tablist">
             {LEVELS.map((L, i) => {
@@ -121,16 +146,29 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
         <div className="relative mt-4 pt-3 border-t border-slate-100"><ShareBar result={{ ...result, hwId: result.hwId || hardware.id, platformKey }} level={level} /></div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      {/* 고정 바 — 어디서든 단계 전환 + 구역 이동 */}
+      <div ref={barRef} className="result-bar no-print">
+        <div className="seg" role="tablist" aria-label="수준별 단계">
+          {LEVELS.map((x) => <button key={x.key} role="tab" aria-selected={level === x.key} className={level === x.key ? 'on' : ''} onClick={() => setLevel(x.key)} style={level === x.key ? { color: x.color } : undefined}>{x.emoji} {x.name}</button>)}
+        </div>
+        <div className="hidden lg:flex items-center gap-1 ml-auto">
+          {SECTIONS.map((x) => <button key={x.key} onClick={() => goSection(x.key)} className="chip hover:bg-slate-200 !bg-transparent !border-transparent"><x.icon className="w-3.5 h-3.5" /> {x.label}</button>)}
+        </div>
+        <span className="lg:hidden ml-auto text-xs font-bold text-slate-600 truncate">{SECTIONS.find((x) => x.key === section)?.label}</span>
+      </div>
+
+      <div className="result-grid grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* 블록/코드 */}
-        <div className="lg:col-span-3 card p-5 md:p-6 flex flex-col">
+        <div id="sec-block" className={`lg:col-span-3 card p-5 md:p-6 flex flex-col scroll-mt-36 ${off('block')} ${big ? 'big-view' : ''}`}>
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 mb-4 flex-wrap">
             <h3 className="font-extrabold text-slate-800 flex items-center gap-2"><Layers className="w-5 h-5 text-indigo-500" /> {PLATFORMS[platformKey].tool} 블록 조립도</h3>
-            <div className="seg">
+            <div className="seg no-print">
               <button className={view === 'block' ? 'on' : ''} onClick={() => setView('block')}>🧱 블록</button>
               <button className={view === 'steps' ? 'on' : ''} onClick={() => setView('steps')}><ListOrdered className="w-4 h-4 inline -mt-0.5" /> 조립 순서</button>
               <button className={view === 'code' ? 'on' : ''} onClick={() => setView('code')}><Code2 className="w-4 h-4 inline -mt-0.5" /> 텍스트 코드</button>
             </div>
+            {big && <div className="seg">{LEVELS.map((x) => <button key={x.key} className={level === x.key ? 'on' : ''} onClick={() => setLevel(x.key)}>{x.emoji} {x.name}</button>)}</div>}
+            <button onClick={() => setBig(!big)} className="chip hover:bg-slate-200 no-print" aria-pressed={big} title="프로젝터·전자칠판용 큰 화면 (Esc로 닫기)">{big ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />} {big ? '원래 크기' : '크게 보기'}</button>
           </div>
           {isDrone && (
             <div className={`mb-3 rounded-2xl border p-3 text-sm no-print ${ground ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
@@ -144,24 +182,20 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
           {unknown.length > 0 && (
             <div className="mb-3 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 flex gap-2"><AlertTriangle className="w-4 h-4 shrink-0" /> 실제 {PLATFORMS[platformKey].tool}에 없는 블록 {unknown.length}개를 자동으로 제외했습니다: {[...new Set(unknown.map((u) => u.type))].join(', ')}</div>
           )}
-          {view === 'block' && <BlockCanvas key={level + (ground ? '-g' : '')} platformKey={platformKey} blocks={shown} />}
-          {view === 'steps' && (
-            <ol className="space-y-1.5">
-              {steps.map((s, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm" style={{ paddingLeft: s.depth * 22 }}>
-                  <span className="w-6 h-6 rounded-full text-white text-[11px] font-black grid place-items-center shrink-0" style={{ background: s.color }}>{i + 1}</span>
-                  <span className="font-semibold text-slate-800 leading-6">{s.text}</span>
-                  {s.cat ? <span className="ml-auto text-[10px] font-bold text-slate-500 shrink-0 mt-1">{s.cat}</span> : null}
-                </li>
-              ))}
-            </ol>
-          )}
+          {view === 'block' && <div className="big-zoom"><BlockCanvas key={level + (ground ? '-g' : '')} platformKey={platformKey} blocks={shown} /></div>}
+          {view === 'steps' && <div className="big-zoom"><StepsView key={level + (ground ? '-g' : '')} steps={steps} /></div>}
           {view === 'code' && <CodePanel key={level + (ground ? '-g' : '')} platformKey={platformKey} blocks={shown} />}
+          {view !== 'code' && printCode && (
+            <div className="print-only mt-5">
+              <h4 className="font-extrabold text-slate-800 mb-2">텍스트 코드 ({printCode.label})</h4>
+              <pre className="text-[11px] leading-relaxed whitespace-pre-wrap border border-slate-300 rounded-xl p-3">{printCode.code}</pre>
+            </div>
+          )}
           <div className="mt-4 text-xs text-slate-500 flex items-center gap-2 no-print"><Printer className="w-4 h-4" /> 블록 조립도는 브라우저 인쇄(Ctrl+P)로 학생 활동지처럼 출력할 수 있어요.</div>
         </div>
 
         {/* 우측: 해설·변수 */}
-        <div className="lg:col-span-2 space-y-5">
+        <div id="sec-explain" className={`lg:col-span-2 space-y-5 scroll-mt-36 ${off('explain')}`}>
           <div className="card p-5 md:p-6 bg-gradient-to-br from-[#f3fbe6] to-white border-lime-200">
             <h3 className="font-extrabold text-lime-900 flex items-center gap-2 mb-2"><Sparkles className="w-5 h-5 text-lime-600" /> 선생님의 사고력 쏙쏙 해설</h3>
             <p key={level} className="text-[15px] leading-relaxed text-lime-950 fade-up"><Rich text={lv.explanation} /></p>
@@ -186,11 +220,11 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
       </div>
 
       {/* 수업 흐름 — 교육청 피지컬 AI 설계 원리 기반 */}
-      <LessonPlan hardware={hardware} level={level} plan={result.lessonPlan} pending={result.planPending} failed={result.planFailed} />
+      <div id="sec-plan" className={`scroll-mt-36 ${off('plan')}`}><LessonPlan hardware={hardware} level={level} plan={result.lessonPlan} pending={result.planPending} failed={result.planFailed} /></div>
 
       {/* 피드백 */}
       {onFeedback && (
-        <div className="card overflow-hidden">
+        <div id="sec-idea" className={`card overflow-hidden scroll-mt-36 no-print ${off('idea')}`}>
           <div className="bg-[#0b1220] text-white p-5 md:p-6 flex items-center gap-3 relative overflow-hidden">
             <div className="absolute -right-6 -top-6 w-32 h-32 bg-lime-400/10 rounded-full blur-2xl" />
             <div className="bg-white/10 p-2.5 rounded-2xl"><Send className="w-6 h-6 text-lime-300" /></div>
@@ -223,7 +257,54 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
           </div>
         </div>
       )}
+
+      {/* 휴대폰 아래 탭 바 — 결과를 보는 동안만 따라다님 */}
+      <nav className="result-tabs no-print" aria-label="결과 구역">
+        {SECTIONS.map((x) => (
+          <button key={x.key} onClick={() => goSection(x.key)} aria-current={section === x.key ? 'true' : undefined} className={section === x.key ? 'on' : ''}>
+            <x.icon className="w-5 h-5" /><span>{x.label}</span>
+          </button>
+        ))}
+      </nav>
     </section>
+  );
+}
+
+/** 조립 순서 — 목록으로 보거나, 한 블록씩 따라 조립(진행 표시·완성 축하) */
+function StepsView({ steps }) {
+  const [at, setAt] = useState(-1); // -1: 전체 목록, 0..n-1: 따라 조립 중, n: 완성
+  const n = steps.length; const following = at >= 0;
+  const cur = useRef(null);
+  useEffect(() => { if (following && at < n) cur.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [at, following, n]);
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-2 mb-3 no-print">
+        {!following
+          ? <button onClick={() => setAt(0)} className="btn btn-dark !py-2 !px-3 text-sm"><Play className="w-4 h-4" /> 한 블록씩 따라 조립</button>
+          : <>
+            <button onClick={() => setAt(Math.max(0, at - 1))} disabled={at === 0} className="btn btn-ghost !py-2 !px-3 text-sm" aria-label="이전 블록"><ChevronLeft className="w-4 h-4" /> 이전</button>
+            <button onClick={() => setAt(Math.min(n, at + 1))} disabled={at >= n} className="btn btn-primary !py-2 !px-4 text-sm">{at >= n - 1 ? '완성!' : '다음 블록'} <ChevronRight className="w-4 h-4" /></button>
+            <span className="text-sm font-black text-slate-700" aria-live="polite">{Math.min(at + 1, n)} / {n}</span>
+            <button onClick={() => setAt(-1)} className="text-xs font-bold text-slate-500 underline ml-auto">전체 목록 보기</button>
+            <div className="progress-bar basis-full"><div style={{ width: `${(Math.min(at + 1, n) / n) * 100}%` }} /></div>
+          </>}
+      </div>
+      {following && at >= n && (
+        <div className="rounded-2xl border-2 border-lime-300 bg-lime-50 p-4 mb-3 flex items-center gap-3 pop no-print"><PartyPopper className="w-7 h-7 text-lime-600 shrink-0" /><div><b className="text-lime-900">블록 {n}개 조립 완성!</b><p className="text-sm text-lime-900/80">이제 교구를 연결하고 실행해 보세요. 생각대로 움직이지 않으면 어느 블록에서 달라지는지 찾아봐요.</p></div></div>
+      )}
+      <ol className="space-y-1.5">
+        {steps.map((s, i) => {
+          const state = !following ? '' : i < at ? 'done' : i === at ? 'now' : 'todo';
+          return (
+            <li key={i} ref={state === 'now' ? cur : undefined} className={`step-row flex items-start gap-2 text-sm ${state}`} style={{ paddingLeft: s.depth * 22 }}>
+              <span className="w-6 h-6 rounded-full text-white text-[11px] font-black grid place-items-center shrink-0" style={{ background: s.color }}>{state === 'done' ? '✓' : i + 1}</span>
+              <span className="font-semibold text-slate-800 leading-6">{s.text}</span>
+              {s.cat ? <span className="ml-auto text-[10px] font-bold text-slate-500 shrink-0 mt-1">{s.cat}</span> : null}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

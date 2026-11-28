@@ -18,7 +18,7 @@ export default function ShareBar({ result, level }) {
       if (!user) await signIn();
       const id = await saveDesign(result); setSavedId(id);
       flash('save', '저장됨! 짧은 링크 사용 가능');
-    } catch (e) { flash('save', e?.code === 'auth/popup-closed-by-user' ? '로그인 취소' : '저장 실패'); console.warn(e); }
+    } catch (e) { flash('save', e?.code === 'auth/popup-closed-by-user' ? '로그인 취소' : e?.code === 'pacc/in-app-browser' ? '기본 브라우저에서 열어 로그인' : e?.code === 'auth/popup-blocked' ? '팝업 차단을 풀어 주세요' : '저장 실패'); console.warn(e); }
   };
   const [card, setCard] = useState({ url: '', blob: null });
   const flash = (k, v) => { setState((s) => ({ ...s, [k]: v })); setTimeout(() => setState((s) => ({ ...s, [k]: null })), 2400); };

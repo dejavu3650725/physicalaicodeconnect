@@ -138,9 +138,47 @@
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: .2; } }
 
 @media (prefers-reduced-motion: reduce) { .aurora, .float, .marquee, .fade-up, .pop, .bk-anim > * { animation: none !important; } }
-@media print { nav, .no-print { display: none !important; } body { background: white; } .card { box-shadow: none; } }
+
+/* ---------- 결과 화면: 고정 바 · 휴대폰 아래 탭 · 크게 보기 ---------- */
+.result-bar { position: sticky; top: var(--nav-h, 64px); z-index: 30; display: flex; align-items: center; gap: .6rem; padding: .45rem .6rem; border-radius: 18px; background: rgba(255, 255, 255, .88); backdrop-filter: blur(12px); border: 1px solid var(--line); box-shadow: 0 10px 28px -18px rgba(15, 23, 42, .45); }
+.result-tabs { position: sticky; bottom: 0; z-index: 30; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0 -1rem; padding: .3rem .4rem calc(.3rem + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .94); backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+.result-tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .4rem 0; min-height: 52px; border-radius: 12px; font-size: .72rem; font-weight: 800; color: #536176; }
+.result-tabs button.on { color: #0b1220; background: #ecfccb; }
+@media screen and (max-width: 1023.98px) { .sec-off { display: none !important; } }
+@media (min-width: 1024px) { .result-tabs { display: none; } }
+.big-view { position: fixed; inset: 0; z-index: 90; border-radius: 0 !important; overflow: auto; background: #fff; }
+.big-view .big-zoom { zoom: 1.6; }
+.step-row { border-radius: 10px; padding-top: 2px; padding-bottom: 2px; padding-right: 6px; transition: opacity .2s, background .2s; }
+.step-row.todo { opacity: .32; }
+.step-row.now { background: #ecfccb; box-shadow: 0 0 0 2px #a3e635; }
+.print-only { display: none; }
+/* 손가락으로 누르기 쉽게 */
+@media (pointer: coarse) { .chip { min-height: 38px; padding-left: .85rem; padding-right: .85rem; } .seg button { min-height: 40px; } }
+@media (max-width: 359.98px) { .seg button { padding-left: .6rem; padding-right: .6rem; font-size: .8rem; } }
+
+/* ---------- 인쇄: 수업 자료용 ---------- */
+@page { size: A4; margin: 12mm; }
+@media print {
+  nav, footer, .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  html, body { background: white !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  main { padding: 0 !important; max-width: none !important; }
+  .card { box-shadow: none !important; }
+  .fade-up, .pop, .bk-anim > *, .bk-anim * { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .bk-block, .step-row, li, h3, h4, .rounded-2xl, .rounded-3xl, .card-flat { break-inside: avoid; }
+  .bk-canvas.bk-canvas { break-inside: auto; }
+  h3, h4 { break-after: avoid; }
+  .bk-canvas { overflow: visible !important; zoom: .82; }
+  .aurora, .blur-3xl, .blur-2xl { display: none !important; }
+  #sec-plan { break-before: page; }
+  .result-grid { display: block !important; }
+  .result-grid > * + * { margin-top: 1rem; }
+  #sec-block { display: block !important; }
+}
 
 /* 수준별 단계 탭 */
 .level-tab { border: 2px solid var(--line); background: #fff; border-radius: 18px; padding: .8rem .95rem; transition: all .2s cubic-bezier(.2, .8, .2, 1); cursor: pointer; }
 .level-tab:hover { transform: translateY(-2px); filter: saturate(1.15); }
 .level-tab.on { transform: translateY(-2px); }
+.eyebrow.text-lime-300 { color: #bef264; }
