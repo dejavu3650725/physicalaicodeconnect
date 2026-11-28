@@ -60,12 +60,12 @@ async function callGemini({ system, prompt, temperature = 0.6, maxOutputTokens =
   if (localKey) {
     // 개인 키 직접 호출 — 모델이 사라졌으면(404) 목록 API로 최신 Flash 모델을 찾아 자동 승계
     const model = getActiveModel();
-    const call = (m, b = body) => fetch(`${API}/models/${m}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': localKey }, body: JSON.stringify(b) });
+    const call = (m, b = body) => fetch(`${API}/models/${m}:generateContent?key=${localKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
     res = await call(model); text = await res.text();
     if (res.status === 400 && /thinking/i.test(text)) { const { thinkingConfig, ...gc } = body.generationConfig; void thinkingConfig; res = await call(model, { ...body, generationConfig: gc }); text = await res.text(); }
     if (!res.ok && modelGone(res.status, text)) {
       try {
-        const lr = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': localKey } });
+        const lr = await fetch(`${API}/models?key=${localKey}&pageSize=200`);
         const best = lr.ok ? pickBestModel((await lr.json()).models) : null;
         if (best && best !== model) {
           const r2 = await call(best); const t2 = await r2.text();

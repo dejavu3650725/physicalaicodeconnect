@@ -26,7 +26,7 @@ export function pickBestModel(models) {
 }
 
 async function listModels(apiKey) {
-  const r = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': apiKey } });
+  const r = await fetch(`${API}/models?key=${apiKey}&pageSize=200`);
   if (!r.ok) return [];
   const d = await r.json();
   return d.models || [];
@@ -83,8 +83,7 @@ export default async function handler(req, res) {
     gc0.maxOutputTokens = Math.min(Number(gc0.maxOutputTokens) || 8192, MAX_OUT);
     const mk = (gc) => JSON.stringify({ contents: body.contents, generationConfig: gc, safetySettings: body.safetySettings, systemInstruction: body.systemInstruction });
     let payload = mk(gc0);
-    // 키는 주소가 아니라 헤더로 보낸다(로그·리퍼러에 남지 않게)
-    const call = (model) => fetch(`${API}/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body: payload });
+    const call = (model) => fetch(`${API}/models/${model}:generateContent?key=${apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload });
 
     // 이미 승계된 모델이 캐시되어 있으면 그것을 먼저 사용
     const first = (resolvedModel && Date.now() - resolvedAt < CACHE_MS) ? resolvedModel : requested;
