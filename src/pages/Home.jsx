@@ -53,34 +53,62 @@ function ConnectDiagram() {
   );
 }
 
+/** 휴대폰·태블릿용: 아이디어 → 허브 → 교구 2×2 */
+function ConnectStack() {
+  return (
+    <div className="lg:hidden">
+      <div className="flex flex-col items-center">
+        <div className="glass-dark rounded-2xl px-4 py-3 text-white text-sm font-extrabold text-center shadow-xl float">💬 “손으로 조종하는 배달 로봇 만들래요!”</div>
+        <div className="w-0.5 h-7 bg-gradient-to-b from-lime-300 to-sky-400 opacity-80" />
+        <div className="relative">
+          <div className="absolute inset-0 rounded-full bg-lime-400/40 blur-2xl animate-pulse" />
+          <div className="relative w-24 h-24 rounded-full grid place-items-center bg-[#0b1220] ring shadow-2xl">
+            <div className="text-center"><Bot className="w-8 h-8 text-lime-300 mx-auto" /><div className="text-[9px] font-black tracking-widest text-white mt-1">CODE</div><div className="text-[9px] font-black tracking-widest gradient-text -mt-0.5">CONNECT</div></div>
+          </div>
+        </div>
+        <span className="chip bg-white text-slate-900 border-transparent text-[10px] !py-0.5 mt-3 shadow">실제 블록 카탈로그 · AI 설계</span>
+        <div className="w-0.5 h-5 bg-gradient-to-b from-sky-400 to-violet-400 opacity-80" />
+      </div>
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+        {HARDWARE.map((h) => (
+          <a key={h.id} href={href('/connect', { hw: h.id })} className="glass-dark rounded-2xl p-2.5 sm:p-3 flex items-center gap-2.5 min-w-0 hover:bg-white/10 transition">
+            <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl grid place-items-center text-xl sm:text-2xl shrink-0 shadow-lg" style={{ background: h.gradient }}>{h.emoji}</span>
+            <span className="min-w-0"><span className="block font-black text-[13px] sm:text-sm leading-tight text-white [word-break:keep-all]">{h.name}</span><span className="block text-[10.5px] sm:text-[11px] font-bold text-slate-300 truncate">{h.tool}</span></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <div className="space-y-24 pb-10">
       {/* HERO */}
-      <section className="hero rounded-[36px] -mt-4 px-6 md:px-14 pt-14 pb-16 md:pt-20 md:pb-20">
+      <section className="hero rounded-[28px] sm:rounded-[36px] -mt-4 px-5 sm:px-6 md:px-14 pt-14 pb-16 md:pt-20 md:pb-20">
         <div className="aurora w-[38rem] h-[38rem] -left-40 -top-56" style={{ background: '#76b900' }} />
         <div className="aurora w-[34rem] h-[34rem] right-[-8rem] top-[-6rem]" style={{ background: '#38bdf8', animationDelay: '-5s' }} />
         <div className="aurora w-[30rem] h-[30rem] left-1/2 bottom-[-14rem]" style={{ background: '#a855f7', animationDelay: '-9s' }} />
-        <div className="relative grid lg:grid-cols-[.9fr_1.1fr] gap-10 lg:gap-6 items-center">
-          <div className="fade-up">
-            <span className="chip glass-dark text-lime-200 border-white/15"><Sparkles className="w-3.5 h-3.5" /> 서울특별시교육청 AI피지컬컴퓨팅융합교육연구회 · 학교자율시간 프로그램</span>
-            <div className="mt-7 flex items-center gap-4">
-              <span className="w-16 h-16 rounded-[22px] grid place-items-center bg-gradient-to-tr from-[#76b900] to-[#22c55e] shadow-[0_20px_50px_-15px_rgba(118,185,0,.9)] ring"><Bot className="w-9 h-9 text-white" /></span>
-              <div><div className="text-[11px] font-black tracking-[.2em] text-lime-300">PHYSICAL AI CODE CONNECT</div><h1 className="text-[2.1rem] sm:text-5xl lg:text-[3.2rem] xl:text-[3.6rem] font-black leading-none tracking-tight whitespace-nowrap">피지컬 AI <span className="gradient-text">코드 커넥트</span></h1></div>
+        <div className="relative grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] gap-10 lg:gap-6 items-center">
+          <div className="fade-up min-w-0">
+            <span className="chip glass-dark text-lime-200 border-white/15 !whitespace-normal sm:!whitespace-nowrap [word-break:keep-all] !items-start sm:!items-center leading-snug !rounded-2xl sm:!rounded-full"><Sparkles className="w-3.5 h-3.5 shrink-0 mt-0.5 sm:mt-0" /> 서울특별시교육청 AI피지컬컴퓨팅융합교육연구회 · 학교자율시간 프로그램</span>
+            <div className="mt-7 flex items-center gap-3 sm:gap-4">
+              <span className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-[20px] sm:rounded-[22px] grid place-items-center bg-gradient-to-tr from-[#76b900] to-[#22c55e] shadow-[0_20px_50px_-15px_rgba(118,185,0,.9)] ring"><Bot className="w-9 h-9 text-white" /></span>
+              <div className="min-w-0"><div className="text-[10px] sm:text-[11px] font-black tracking-[.14em] sm:tracking-[.2em] text-lime-300">PHYSICAL AI CODE CONNECT</div><h1 className="text-[1.85rem] sm:text-5xl lg:text-[3.2rem] xl:text-[3.6rem] font-black leading-[1.05] sm:leading-none tracking-tight sm:whitespace-nowrap">피지컬 AI <span className="gradient-text whitespace-nowrap">코드 커넥트</span></h1></div>
             </div>
-            <p className="mt-7 text-2xl md:text-[1.75rem] font-extrabold leading-snug text-white [word-break:keep-all]">학생의 아이디어를 <span className="text-lime-300">진짜 교구 블록</span>으로<br className="hidden sm:block" /> 연결하는 피지컬 AI 융합 수업 설계 플랫폼</p>
-            <p className="mt-5 text-slate-300 text-lg leading-relaxed max-w-xl [word-break:keep-all]">햄스터봇 · 마이크로비트 v2 · 토리드론 · 레고 스파이크 프라임. 각 교구의 도구(엔트리·메이크코드·스파이크 앱)에 실제로 있는 블록만으로 조립도를 만들고, 코드와 4단계 수업 흐름까지 한 번에 설계합니다.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href={href('/connect')} className="btn btn-primary text-base !px-6 !py-4"><Cpu className="w-5 h-5" /> 코드 커넥트 시작</a>
-              <a href={href('/tutorial')} className="btn btn-glass text-base !px-6 !py-4"><Plug className="w-5 h-5" /> 교구 연결 튜토리얼</a>
+            <p className="mt-7 text-[1.35rem] sm:text-2xl md:text-[1.75rem] font-extrabold leading-snug text-white [word-break:keep-all]">학생의 아이디어를 <span className="text-lime-300">진짜 교구 블록</span>으로<br className="hidden sm:block" /> 연결하는 피지컬 AI 융합 수업 설계 플랫폼</p>
+            <p className="mt-5 text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl [word-break:keep-all]">햄스터봇 · 마이크로비트 v2 · 토리드론 · 레고 스파이크 프라임. 각 교구의 도구(엔트리·메이크코드·스파이크 앱)에 실제로 있는 블록만으로 조립도를 만들고, 코드와 4단계 수업 흐름까지 한 번에 설계합니다.</p>
+            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+              <a href={href('/connect')} className="btn btn-primary text-base !px-6 !py-4 w-full sm:w-auto"><Cpu className="w-5 h-5" /> 코드 커넥트 시작</a>
+              <a href={href('/tutorial')} className="btn btn-glass text-base !px-6 !py-4 w-full sm:w-auto"><Plug className="w-5 h-5" /> 교구 연결 튜토리얼</a>
             </div>
-            <div className="mt-10 grid grid-cols-3 gap-3 max-w-md">
+            <div className="mt-10 grid grid-cols-3 gap-2 sm:gap-3 max-w-md">
               {[['368', '검증된 실제 블록'], ['3', '기초·기본·심화'], ['4', '단계 수업 흐름']].map(([n, l]) => (
-                <div key={l} className="glass-dark rounded-2xl px-4 py-3"><div className="stat text-2xl font-black text-white">{n}</div><div className="text-[11px] font-bold text-slate-300 mt-0.5">{l}</div></div>
+                <div key={l} className="glass-dark rounded-2xl px-3 sm:px-4 py-3 min-w-0"><div className="stat text-2xl font-black text-white">{n}</div><div className="text-[11px] font-bold text-slate-300 mt-0.5 leading-snug [word-break:keep-all]">{l}</div></div>
               ))}
             </div>
           </div>
-          <div className="fade-up" style={{ animationDelay: '.15s' }}><ConnectDiagram /></div>
+          <div className="fade-up min-w-0" style={{ animationDelay: '.15s' }}><div className="hidden lg:block"><ConnectDiagram /></div><ConnectStack /></div>
         </div>
       </section>
 

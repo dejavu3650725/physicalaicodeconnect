@@ -49,7 +49,7 @@ export default function App() {
             <span className="bg-gradient-to-tr from-[#76b900] to-[#22c55e] p-2 rounded-xl shadow-lg shadow-lime-500/30"><Bot className="w-5 h-5 text-white" /></span>
             <span className="font-black tracking-tight text-lg leading-none whitespace-nowrap text-white">피지컬 AI <span className="text-lime-300">코드 커넥트</span></span>
           </a>
-          <div className="hidden md:flex items-center gap-1 ml-6">
+          <div className="hidden lg:flex items-center gap-1 ml-6">
             {nav.map((n) => { const I = n.icon; return <a key={n.to} href={href(n.to)} className={`px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap ${linkCls(n)}`}><I className="w-4 h-4" />{n.label}</a>; })}
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -57,10 +57,10 @@ export default function App() {
             {fb && (user
               ? <button onClick={() => signOut()} className="flex items-center gap-2 rounded-xl pl-1 pr-2.5 py-1 hover:bg-white/10 text-xs font-bold text-slate-200" title="로그아웃">{user.photoURL ? <img src={user.photoURL} alt="" className="w-7 h-7 rounded-full" referrerPolicy="no-referrer" /> : <span className="w-7 h-7 rounded-full bg-lime-400 text-[#0b1220] grid place-items-center font-black">{(user.displayName || '?')[0]}</span>}<span className="hidden sm:inline max-w-[7rem] truncate">{user.displayName || user.email}</span><LogOut className="w-3.5 h-3.5 text-slate-400" /></button>
               : <button onClick={() => signIn().catch(() => {})} className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/10 whitespace-nowrap"><LogIn className="w-4 h-4" /> 로그인</button>)}
-            <div className="md:hidden"><button className="w-10 h-10 rounded-xl grid place-items-center text-white hover:bg-white/10" onClick={() => setMenu(!menu)} aria-label="메뉴">{menu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}</button></div>
+            <div className="lg:hidden"><button className="w-10 h-10 rounded-xl grid place-items-center text-white hover:bg-white/10" onClick={() => setMenu(!menu)} aria-label="메뉴">{menu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}</button></div>
           </div>
         </div>
-        {menu && <div className="md:hidden border-t border-white/10 px-4 py-3 grid grid-cols-2 gap-1.5">{nav.map((n) => { const I = n.icon; return <a key={n.to} href={href(n.to)} onClick={() => setMenu(false)} className={`px-3 py-2.5 rounded-xl text-sm font-bold flex items-center gap-1.5 ${active(n.to) ? 'bg-lime-400 text-[#0b1220]' : 'text-white bg-white/5'}`}><I className="w-4 h-4" />{n.label}</a>; })}</div>}
+        {menu && <div className="lg:hidden border-t border-white/10 px-4 py-3 grid grid-cols-2 gap-1.5">{nav.map((n) => { const I = n.icon; return <a key={n.to} href={href(n.to)} onClick={() => setMenu(false)} className={`px-3 py-2.5 rounded-xl text-sm font-bold flex items-center gap-1.5 ${active(n.to) ? 'bg-lime-400 text-[#0b1220]' : 'text-white bg-white/5'}`}><I className="w-4 h-4" />{n.label}</a>; })}</div>}
       </nav>
       <main className="max-w-7xl mx-auto px-4 py-8 md:py-10 w-full flex-1">{page}</main>
       <Footer />
