@@ -96,7 +96,7 @@ function LegalModal({ doc, onClose }) {
       <div className="bg-white w-full sm:max-w-2xl max-h-[92vh] sm:max-h-[85vh] rounded-t-[28px] sm:rounded-[28px] shadow-2xl flex flex-col overflow-hidden fade-up" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-white sticky top-0">
           <div>
-            <div className="text-[11px] font-black tracking-widest text-[#5a8d00] uppercase">{SERVICE}</div>
+            <div className="text-[11px] font-black tracking-widest text-[#4d7c0f] uppercase">{SERVICE}</div>
             <h2 className="text-xl font-black tracking-tight text-slate-900">{doc.title}</h2>
           </div>
           <button onClick={onClose} className="w-10 h-10 rounded-full grid place-items-center hover:bg-slate-100 text-slate-500" aria-label="닫기"><X className="w-5 h-5" /></button>
@@ -138,7 +138,7 @@ export default function Footer() {
           <button onClick={() => setDoc(PRIVACY)} className="hover:text-white underline-offset-4 hover:underline">개인정보처리방침</button>
         </div>
         <p className="mt-4 text-xs text-slate-400">정보관리책임자: 금정민</p>
-        <p className="mt-1 text-xs text-slate-500">© 2026 서울고덕초등학교 금정민. All rights reserved.</p>
+        <p className="mt-1 text-xs text-slate-400">© 2026 서울고덕초등학교 금정민. All rights reserved.</p>
       </div>
       {doc && <LegalModal doc={doc} onClose={() => setDoc(null)} />}
     </footer>

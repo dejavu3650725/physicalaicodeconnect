@@ -23,7 +23,7 @@ export default function MyDesigns() {
       <h2 className="text-2xl font-black">내 설계</h2>
       <p className="text-slate-500">구글 계정으로 로그인하면 저장한 설계를 어느 PC에서든 다시 열고, 짧은 링크로 공유할 수 있어요.</p>
       <button onClick={() => signIn().catch(() => {})} className="btn btn-dark"><LogIn className="w-5 h-5" /> 구글로 로그인</button>
-      <p className="text-xs text-slate-400">로그인 없이도 설계·공유는 그대로 사용할 수 있습니다.</p>
+      <p className="text-xs text-slate-500">로그인 없이도 설계·공유는 그대로 사용할 수 있습니다.</p>
     </div>
   );
 

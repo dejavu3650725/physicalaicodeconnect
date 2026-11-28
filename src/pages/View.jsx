@@ -34,7 +34,8 @@ export default function View({ route }) {
     <div className="card p-10 text-center space-y-4">
       <AlertTriangle className="w-10 h-10 text-amber-500 mx-auto" />
       <p className="font-bold text-slate-700">공유 링크를 열 수 없습니다.</p>
-      <p className="text-sm text-slate-500">{state.error} — 링크가 잘렸거나 오래된 형식일 수 있어요. 보낸 분께 다시 요청해 주세요.</p>
+      <p className="text-sm text-slate-600">링크가 잘렸거나 오래된 형식일 수 있어요. 메신저에서 링크 전체가 복사됐는지 확인하거나, 보낸 분께 다시 요청해 주세요.</p>
+      <details className="text-xs text-slate-500"><summary className="cursor-pointer">자세한 오류</summary>{state.error}</details>
       <a href={href('/connect')} className="btn btn-primary"><Cpu className="w-5 h-5" /> 직접 설계해 보기</a>
     </div>
   );

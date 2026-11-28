@@ -138,7 +138,7 @@ export default function Visual({ id }) {
     default: scene = <text x="210" y="100" fontSize="40" textAnchor="middle">🛠️</text>;
   }
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200" role="img">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200" role="img" aria-label="교구 연결 구성도">
       <defs><pattern id="pat" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#e2e8f0" /><circle cx="6" cy="6" r="2" fill="#94a3b8" /></pattern></defs>
       <style>{`@keyframes blink{50%{opacity:.15}} @keyframes spin{to{transform:rotate(180deg)}} @keyframes dash{to{stroke-dashoffset:-24}}`}</style>
       {scene}

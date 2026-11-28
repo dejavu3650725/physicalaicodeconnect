@@ -1,10 +1,13 @@
 @import "tailwindcss";
 
+/* 보조 글씨(slate-500)를 살짝 진하게 — 밝은 배경에서도 WCAG AA(4.5:1) 대비 확보 */
+@theme { --color-slate-500: #536176; }
+
 :root {
   --bg: #f5f7fb;
   --surface: #ffffff;
   --ink: #0b1220;
-  --muted: #64748b;
+  --muted: #536176;
   --line: #e6e9f2;
   --brand: #76b900;
   --brand-2: #22c55e;
@@ -17,7 +20,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { background: var(--bg); color: var(--ink); font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: -0.012em; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: -0.012em; }
   ::selection { background: rgba(118, 185, 0, .3); }
   h1, h2, h3 { letter-spacing: -0.03em; }
 }
@@ -42,10 +45,10 @@
 .input { width: 100%; border-radius: 16px; border: 2px solid var(--line); padding: .95rem 1.1rem; font-size: 1rem; background: white; transition: border-color .15s, box-shadow .15s; }
 .input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px rgba(118, 185, 0, .15); }
 .seg { display: inline-flex; background: #eef2f7; padding: 4px; border-radius: 14px; gap: 2px; }
-.seg button { padding: .5rem .9rem; border-radius: 11px; font-weight: 700; font-size: .85rem; color: #64748b; transition: all .15s; white-space: nowrap; }
+.seg button { padding: .5rem .9rem; border-radius: 11px; font-weight: 700; font-size: .85rem; color: #475569; transition: all .15s; white-space: nowrap; }
 .seg button.on { background: white; color: var(--ink); box-shadow: 0 2px 8px rgba(15, 23, 42, .1); }
 .kbd { font-family: ui-monospace, monospace; font-size: .8em; background: #f1f5f9; border: 1px solid #e2e8f0; border-bottom-width: 2px; border-radius: 6px; padding: 0 .35em; }
-.eyebrow { font-size: .75rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #76b900; }
+.eyebrow { font-size: .75rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #4d7c0f; }
 .gradient-text { background: linear-gradient(90deg, #a3e635 0%, #34d399 45%, #38bdf8 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .fade-up { animation: fadeUp .6s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

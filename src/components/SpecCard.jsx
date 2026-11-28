@@ -9,7 +9,7 @@ export default function SpecCard({ hw, compact = false, collapsible = false }) {
     <div className="flex gap-3">
       <span className="w-8 h-8 rounded-xl grid place-items-center shrink-0 text-white shadow-sm" style={{ background: tone }}><I className="w-4 h-4" /></span>
       <div className="min-w-0 flex-1">
-        <div className="text-[11px] font-black tracking-wider text-slate-400 uppercase">{label}</div>
+        <div className="text-[11px] font-black tracking-wider text-slate-500 uppercase">{label}</div>
         <div className="mt-1.5">{children}</div>
       </div>
     </div>

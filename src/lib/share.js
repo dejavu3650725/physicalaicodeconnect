@@ -10,7 +10,12 @@ const ORG = '서울특별시교육청 AI피지컬컴퓨팅융합교육연구회'
 const SITE = 'physical-ai-code-connect.vercel.app';
 
 // ---------- 압축 유틸 ----------
-const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+// 큰 설계도 스택 넘침 없이 변환하도록 32KB씩 나눠 문자열로 바꾼다
+const b64url = (bytes) => {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
 const unb64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4)), (c) => c.charCodeAt(0));
 
 async function pipe(bytes, stream) {
@@ -77,7 +82,7 @@ function wrap(ctx, text, maxW, maxLines) {
   if (lines.length === maxLines && words.join(' ') !== lines.join(' ')) lines[maxLines - 1] = fitText(ctx, lines[maxLines - 1] + '…', maxW);
   return lines;
 }
-const FONT = "'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
+const FONT = "'Pretendard Variable', 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif";
 
 /** 결과 → PNG Blob (1200×630) */
 export async function renderCard(result, levelKey = 'standard') {

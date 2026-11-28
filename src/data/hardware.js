@@ -94,7 +94,7 @@ export const HARDWARE = [
 
 export const HARDWARE_MAP = Object.fromEntries(HARDWARE.map((h) => [h.id, h]));
 export const LEVELS = [
-  { key: 'basic', name: '기초', sub: '기본 제어', emoji: '🌱', desc: '움직임·출력 중심의 순차 구조', full: '🌱 기초 (기본 제어)', color: '#16a34a', soft: '#dcfce7' },
-  { key: 'standard', name: '기본', sub: '센서와 데이터', emoji: '🚀', desc: '센서 값에 따라 판단하는 반복·조건 구조', full: '🚀 기본 (센서와 데이터)', color: '#2563eb', soft: '#dbeafe' },
-  { key: 'advanced', name: '심화', sub: '인공지능 융합', emoji: '🔥', desc: 'AI 인식·학습 모델과 결합한 융합 프로젝트', full: '🔥 심화 (인공지능 융합)', color: '#ea580c', soft: '#ffedd5' },
+  { key: 'basic', name: '기초', sub: '기본 제어', emoji: '🌱', desc: '움직임·출력 중심의 순차 구조', full: '🌱 기초 (기본 제어)', color: '#15803d', soft: '#dcfce7' },
+  { key: 'standard', name: '기본', sub: '센서와 데이터', emoji: '🚀', desc: '센서 값에 따라 판단하는 반복·조건 구조', full: '🚀 기본 (센서와 데이터)', color: '#1d4ed8', soft: '#dbeafe' },
+  { key: 'advanced', name: '심화', sub: '인공지능 융합', emoji: '🔥', desc: 'AI 인식·학습 모델과 결합한 융합 프로젝트', full: '🔥 심화 (인공지능 융합)', color: '#c2410c', soft: '#ffedd5' },
 ];

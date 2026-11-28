@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Layers, Code2, ListOrdered, Settings2, Sparkles, Lightbulb, Send, CheckCircle2, AlertTriangle, Wand2, BookOpen, Globe2, ArrowRightLeft, Printer, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Layers, Code2, ListOrdered, Settings2, Sparkles, Lightbulb, Send, CheckCircle2, AlertTriangle, Wand2, Globe2, ArrowRightLeft, Printer, RefreshCw, ShieldCheck } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
 import CodePanel from './CodePanel.jsx';
 import ShareBar from './ShareBar.jsx';
@@ -68,22 +68,22 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
         </div>
         {/* 수준별 단계 선택 — 수준별 수업의 핵심 */}
         <div className="relative mt-6">
-          <div className="flex items-center gap-2 mb-2"><span className="text-[11px] font-black tracking-widest text-slate-400 uppercase">수준별 단계 선택</span><span className="text-[11px] font-bold text-slate-400">· 학생 수준에 맞는 단계를 고르면 블록·코드·수업 흐름이 함께 바뀝니다</span></div>
+          <div className="flex items-center gap-2 mb-2"><span className="text-[11px] font-black tracking-widest text-slate-600 uppercase shrink-0">수준별 단계 선택</span><span className="text-[11px] font-bold text-slate-500 hidden sm:inline">· 학생 수준에 맞는 단계를 고르면 블록·코드·수업 흐름이 함께 바뀝니다</span></div>
           <div className="grid grid-cols-3 gap-2 md:gap-3" role="tablist">
             {LEVELS.map((L, i) => {
               const on = level === L.key; const n = countBlocks(result.levels[L.key]?.blocks || []);
               return (
                 <button key={L.key} role="tab" aria-selected={on} onClick={() => setLevel(L.key)}
-                  className={`level-tab text-left ${on ? 'on' : ''}`}
+                  className={`level-tab text-center sm:text-left min-w-0 !px-2 sm:!px-[.95rem] ${on ? 'on' : ''}`}
                   style={on
                     ? { borderColor: L.color, background: `linear-gradient(135deg, ${L.color}, ${L.color}cc)`, boxShadow: `0 18px 34px -16px ${L.color}`, color: '#fff' }
                     : { borderColor: L.color + '55', background: `linear-gradient(135deg, ${L.soft}, #fff 75%)` }}>
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="hidden sm:flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 text-[11px] font-black" style={{ color: on ? 'rgba(255,255,255,.9)' : L.color }}><span className="w-5 h-5 rounded-full grid place-items-center text-[10px] font-black" style={{ background: on ? '#fff' : L.color, color: on ? L.color : '#fff' }}>{i + 1}</span>STEP {i + 1}</span>
-                    <span className="text-[11px] font-bold hidden sm:inline-flex items-center gap-1" style={{ color: on ? 'rgba(255,255,255,.85)' : '#64748b' }}>{result.check && (result.check[L.key]?.ok ? <ShieldCheck className="w-3.5 h-3.5" title="단계 규칙 통과" /> : <AlertTriangle className="w-3.5 h-3.5" title="단계 규칙 미충족" />)}{n} 블록</span>
+                    <span className="text-[11px] font-bold hidden sm:inline-flex items-center gap-1" style={{ color: on ? 'rgba(255,255,255,.9)' : '#475569' }}>{result.check && (result.check[L.key]?.ok ? <ShieldCheck className="w-3.5 h-3.5" title="단계 규칙 통과" /> : <AlertTriangle className="w-3.5 h-3.5" title="단계 규칙 미충족" />)}{n} 블록</span>
                   </div>
-                  <div className="mt-2 flex items-center gap-1.5 text-lg md:text-xl font-black" style={{ color: on ? '#fff' : '#0f172a' }}><span>{L.emoji}</span>{L.name}<span className="text-xs md:text-sm font-bold" style={{ color: on ? 'rgba(255,255,255,.85)' : L.color }}>· {L.sub}</span></div>
-                  <p className="text-[12px] mt-1 leading-snug hidden md:block" style={{ color: on ? 'rgba(255,255,255,.85)' : '#64748b' }}>{L.desc}</p>
+                  <div className="sm:mt-2 flex flex-col sm:flex-row items-center gap-0.5 sm:gap-1.5 text-base sm:text-lg md:text-xl font-black whitespace-nowrap" style={{ color: on ? '#fff' : '#0f172a' }}><span className="text-xl sm:text-base leading-none">{L.emoji}</span><span>{L.name}</span><span className="text-[11px] sm:text-xs md:text-sm font-bold truncate max-w-full" style={{ color: on ? 'rgba(255,255,255,.92)' : '#334155' }}><span className="hidden sm:inline">· </span>{L.sub}</span></div>
+                  <p className="text-[12px] mt-1 leading-snug hidden md:block" style={{ color: on ? 'rgba(255,255,255,.92)' : '#475569' }}>{L.desc}</p>
                 </button>
               );
             })}
@@ -114,7 +114,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
           {check && (check.hard.length > 0 || check.soft.length > 0) && (
             <ul className="mt-2 space-y-0.5 text-[12px] text-slate-600 no-print">
               {check.hard.map((t, i) => <li key={'h' + i} className="flex gap-1.5"><AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" /><span>{t}</span></li>)}
-              {check.soft.map((t, i) => <li key={'s' + i} className="flex gap-1.5"><Lightbulb className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" /><span>{t}</span></li>)}
+              {check.soft.map((t, i) => <li key={'s' + i} className="flex gap-1.5"><Lightbulb className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" /><span>{t}</span></li>)}
             </ul>
           )}
         </div>
@@ -151,7 +151,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
                 <li key={i} className="flex items-start gap-2 text-sm" style={{ paddingLeft: s.depth * 22 }}>
                   <span className="w-6 h-6 rounded-full text-white text-[11px] font-black grid place-items-center shrink-0" style={{ background: s.color }}>{i + 1}</span>
                   <span className="font-semibold text-slate-800 leading-6">{s.text}</span>
-                  {s.cat ? <span className="ml-auto text-[10px] font-bold text-slate-400 shrink-0 mt-1">{s.cat}</span> : null}
+                  {s.cat ? <span className="ml-auto text-[10px] font-bold text-slate-500 shrink-0 mt-1">{s.cat}</span> : null}
                 </li>
               ))}
             </ol>

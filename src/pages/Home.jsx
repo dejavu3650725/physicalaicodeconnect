@@ -103,7 +103,7 @@ export default function Home() {
               <a href={href('/tutorial')} className="btn btn-glass text-base !px-6 !py-4 w-full sm:w-auto"><Plug className="w-5 h-5" /> 교구 연결 튜토리얼</a>
             </div>
             <div className="mt-10 grid grid-cols-3 gap-2 sm:gap-3 max-w-md">
-              {[['368', '검증된 실제 블록'], ['3', '기초·기본·심화'], ['4', '단계 수업 흐름']].map(([n, l]) => (
+              {[[import.meta.env.VITE_BLOCK_COUNT || '369', '검증된 실제 블록'], ['3', '기초·기본·심화'], ['4', '단계 수업 흐름']].map(([n, l]) => (
                 <div key={l} className="glass-dark rounded-2xl px-3 sm:px-4 py-3 min-w-0"><div className="stat text-2xl font-black text-white">{n}</div><div className="text-[11px] font-bold text-slate-300 mt-0.5 leading-snug [word-break:keep-all]">{l}</div></div>
               ))}
             </div>
@@ -113,8 +113,8 @@ export default function Home() {
       </section>
 
       {/* 마퀴 */}
-      <div className="overflow-hidden -mt-12 opacity-80">
-        <div className="marquee text-sm font-extrabold text-slate-400">
+      <div className="overflow-hidden -mt-12" aria-hidden="true">
+        <div className="marquee text-sm font-extrabold text-slate-500">
           {[...Array(2)].flatMap((_, k) => ['엔트리 햄스터 · 햄스터S', '메이크코드 micro:bit v2', '토리 드론 · CodingRider', 'LEGO SPIKE Prime · SPIKE Python', '엔트리 인공지능 블록', 'roboid Python', 'MakeCode JavaScript / Python', '학교자율시간 4~6차시 설계'].map((t, i) => <span key={k + '-' + i} className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-lime-500" />{t}</span>))}
         </div>
       </div>
@@ -131,9 +131,9 @@ export default function Home() {
               </div>
               <div className="p-6">
                 <h3 className="font-black text-xl">{h.name}</h3>
-                <p className="text-xs font-bold text-slate-400 mt-0.5">{h.vendor}</p>
+                <p className="text-xs font-bold text-slate-500 mt-0.5">{h.vendor}</p>
                 <p className="text-sm text-slate-600 mt-3 leading-relaxed min-h-[4.5rem]">{h.tagline}</p>
-                <div className="mt-5 flex items-center gap-1.5 text-sm font-extrabold text-[#5a8d00] group-hover:gap-2.5 transition-all">이 교구로 코드 커넥트 <ArrowRight className="w-4 h-4" /></div>
+                <div className="mt-5 flex items-center gap-1.5 text-sm font-extrabold text-[#4d7c0f] group-hover:gap-2.5 transition-all">이 교구로 코드 커넥트 <ArrowRight className="w-4 h-4" /></div>
               </div>
             </a>
           ))}
@@ -181,7 +181,7 @@ export default function Home() {
         <div className="max-w-2xl"><span className="eyebrow">How it works</span><h2 className="text-3xl md:text-5xl font-black tracking-tight mt-2">수업은 이렇게 흘러가요</h2></div>
         <div className="grid md:grid-cols-4 gap-5 mt-10">
           {[[Plug, '교구 연결 튜토리얼', '게임처럼 체크포인트를 넘으며 5분 안에 연결. 현장 문제 해결법 포함.'], [Sparkles, '아이디어 → 블록 조립도', '학생 말 한 줄이 기초·기본·심화 3단계 실제 블록 조립도로.'], [Cpu, '텍스트 코드 & 조립 순서', '블록에서 자동 변환된 코드와 번호 매긴 조립 순서. 인쇄해 활동지로.'], [ClipboardCheck, '수업 흐름 · 평가 · 피드백', '4단계 차시 계획과 평가 관점, 아이디어를 더하면 블록이 즉시 업데이트.']].map(([I, t, d], i) => (
-            <div key={t} className="card p-7 fade-up" style={{ animationDelay: `${i * 80}ms` }}><div className="flex items-center gap-3"><span className="step-num">{i + 1}</span><I className="w-5 h-5 text-slate-400" /></div><h3 className="font-black text-lg mt-4">{t}</h3><p className="text-sm text-slate-600 mt-2 leading-relaxed">{d}</p></div>
+            <div key={t} className="card p-7 fade-up" style={{ animationDelay: `${i * 80}ms` }}><div className="flex items-center gap-3"><span className="step-num">{i + 1}</span><I className="w-5 h-5 text-slate-500" /></div><h3 className="font-black text-lg mt-4">{t}</h3><p className="text-sm text-slate-600 mt-2 leading-relaxed">{d}</p></div>
           ))}
         </div>
       </section>

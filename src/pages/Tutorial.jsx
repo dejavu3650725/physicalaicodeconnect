@@ -68,7 +68,7 @@ function Runner({ tut }) {
   })();
 
   const complete = () => {
-    const next = { ...state, done: { ...(state.done || {}), [idx]: true } };
+    const next = { ...state, done: { ...state.done, [idx]: true } };
     setState(next);
     if (idx < tut.steps.length - 1) setIdx(idx + 1);
     else { setCelebrate(true); setTimeout(() => setCelebrate(false), 3500); }
@@ -80,7 +80,7 @@ function Runner({ tut }) {
       {celebrate && <Confetti />}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <a href={href('/tutorial')} className="text-sm font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1"><ChevronLeft className="w-4 h-4" /> 튜토리얼 목록</a>
-        <button onClick={reset} className="text-xs font-bold text-slate-400 hover:text-slate-700 flex items-center gap-1"><RotateCcw className="w-3.5 h-3.5" /> 처음부터</button>
+        <button onClick={reset} className="text-xs font-bold text-slate-500 hover:text-slate-700 flex items-center gap-1"><RotateCcw className="w-3.5 h-3.5" /> 처음부터</button>
       </div>
       <div className="card p-6 md:p-8 relative overflow-hidden">
         <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full opacity-15 blur-2xl" style={{ background: hw?.gradient }} />

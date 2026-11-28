@@ -81,7 +81,7 @@ export default function ShareBar({ result, level }) {
           <p className="mt-1 text-lg font-extrabold leading-snug">이 설계, 동학년 단톡방에 바로 보내세요.</p>
           <p className="text-sm text-slate-300 mt-1">카드 이미지 + 링크를 같이 보내면 받은 선생님은 <b className="text-white">가입 없이</b> 같은 결과를 보고, “나도 설계”를 누를 수 있어요.</p>
           <div className="mt-4 rounded-2xl overflow-hidden ring-1 ring-white/15 shadow-2xl bg-black/30 aspect-[1200/630]">
-            {card.url ? <img src={card.url} alt="공유 카드 미리보기" className="w-full h-full object-cover" /> : <div className="w-full h-full grid place-items-center text-sm font-bold text-slate-400">카드 만드는 중…</div>}
+            {card.url ? <img src={card.url} alt="공유 카드 미리보기" className="w-full h-full object-cover" /> : <div className="w-full h-full grid place-items-center text-sm font-bold text-slate-500">카드 만드는 중…</div>}
           </div>
         </div>
         <div className="grid gap-2.5">
@@ -100,7 +100,7 @@ export default function ShareBar({ result, level }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2 no-print">
-        <span className="text-[11px] font-black tracking-widest text-slate-400 uppercase mr-1">공유</span>
+        <span className="text-[11px] font-black tracking-widest text-slate-500 uppercase mr-1">공유</span>
         <Chip k="link" icon={Link2} label="링크 복사" onClick={copyLink} strong />
         {fb && !result.sample && !savedId && <Chip k="save" icon={user ? Save : LogIn} label={user ? '내 설계에 저장' : '로그인 후 저장'} onClick={save} />}
         {fb && savedId && <a href={href('/mine')} className="chip" style={{ background: '#ecfccb', color: '#3f6212', borderColor: '#d9f99d' }}><FolderOpen className="w-3.5 h-3.5" /> 저장됨 · 내 설계</a>}

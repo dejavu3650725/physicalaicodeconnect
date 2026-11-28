@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Bot, Sparkles, Plug, AlertTriangle, Eye, Info, LayoutTemplate } from 'lucide-react';
+import { Bot, Sparkles, AlertTriangle, Eye, LayoutTemplate, X } from 'lucide-react';
 import { HARDWARE, HARDWARE_MAP } from '../data/hardware.js';
 import { TEMPLATES } from '../lib/knowledge.js';
 import { SAMPLES } from '../data/samples.js';
@@ -7,7 +7,6 @@ import { designProject, feedbackAndUpdate, regenerateLevel, aiMode } from '../li
 import { normalizeTree } from '../blocks/engine.js';
 import { checkLevels } from '../lib/levelRules.js';
 import ResultView from '../components/ResultView.jsx';
-import { href } from '../lib/router.js';
 import SpecCard from '../components/SpecCard.jsx';
 
 const LOADING_MSGS = ['교구 사양서를 펼치는 중…', '카탈로그에서 실제 블록만 고르는 중…', '기초·기본·심화 3단계로 나누는 중…', '선생님 해설을 쓰는 중…', '블록에서 텍스트 코드를 변환하는 중…'];
@@ -24,6 +23,8 @@ export default function CodeConnect({ route }) {
   const [busyLevel, setBusyLevel] = useState(null);
   const [msgIdx, setMsgIdx] = useState(0);
   const [error, setError] = useState('');
+  const [toast, setToast] = useState(''); // 결과가 있는 상태에서 생긴 부분 오류(피드백·단계 재설계 등)
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 7000); return () => clearTimeout(t); }, [toast]);
   const [result, setResult] = useState(null);
   const [showAdv, setShowAdv] = useState(false);
   const resultRef = useRef(null);
@@ -36,7 +37,7 @@ export default function CodeConnect({ route }) {
 
   const reqId = useRef(0);
   const generate = async () => {
-    if (!idea.trim()) return;
+    if (!idea.trim() || busy) return;
     const id = ++reqId.current;
     setBusy(true); setError(''); setResult(null);
     try {
@@ -67,29 +68,37 @@ export default function CodeConnect({ route }) {
   const onFeedback = async ({ levelKey, currentBlocks, userIdea }) => {
     setBusyFb(true);
     try { return await feedbackAndUpdate({ hardwareId: hwId, platformKey: result.platformKey, idea: result.idea || result.title, levelKey, currentBlocks, userIdea }); }
-    catch (e) { setError(e.message || String(e)); return null; }
+    catch (e) { setToast(e.message || String(e)); return null; }
     finally { setBusyFb(false); }
   };
   const onRegenerateLevel = async (levelKey) => {
     if (!result || result.sample) return;
-    setBusyLevel(levelKey); setError('');
+    setBusyLevel(levelKey); setToast('');
     try {
       const { level, check } = await regenerateLevel({ hardwareId: hwId, platformKey: result.platformKey, idea: result.idea || result.title, extra, levelKey, result });
       setResult((r) => ({ ...r, levels: { ...r.levels, [levelKey]: level }, check }));
-    } catch (e) { setError(e.message || String(e)); }
+    } catch (e) { setToast(e.message || String(e)); }
     finally { setBusyLevel(null); }
   };
   const applyFeedback = (levelKey, blocks) => setResult((r) => ({ ...r, levels: { ...r.levels, [levelKey]: { ...r.levels[levelKey], blocks, issues: [] } } }));
 
   const swapVariant = async () => {
-    if (!result || hw.variants.length < 2) return;
+    if (!result || busy || hw.variants.length < 2) return;
     const other = hw.variants.find((v) => v.key !== result.platformKey);
     if (!other) return;
+    if (result.sample) { setToast(`예시 설계는 ${hw.variants.find((v) => v.key === result.platformKey)?.label} 블록으로만 제공돼요. 아이디어를 입력해 설계하면 ${other.label} 블록으로도 바꿀 수 있어요.`); return; }
     setPlatformKey(other.key);
-    if (result.sample) return;
-    setBusy(true);
-    try { let planBox; const r = await designProject({ hardwareId: hwId, platformKey: other.key, idea: result.idea, extra, onLessonPlan: (plan) => { planBox = { plan }; setResult((cur) => (cur ? { ...cur, lessonPlan: plan || cur.lessonPlan, planPending: false } : cur)); } }); const plan = r.lessonPlan ?? planBox?.plan; setResult({ ...r, platformKey: other.key, hwId, idea: result.idea, lessonPlan: plan || null, planPending: plan === undefined && !planBox }); }
-    catch (e) { setError(e.message || String(e)); } finally { setBusy(false); }
+    const id = ++reqId.current;
+    const prev = result;
+    setBusy(true); setError('');
+    try {
+      let planBox;
+      const r = await designProject({ hardwareId: hwId, platformKey: other.key, idea: prev.idea, extra, onLessonPlan: (plan) => { planBox = { plan }; if (reqId.current === id) setResult((cur) => (cur ? { ...cur, lessonPlan: plan || cur.lessonPlan, planPending: false, planFailed: plan === null } : cur)); } });
+      if (reqId.current !== id) return;
+      const plan = r.lessonPlan ?? planBox?.plan;
+      setResult({ ...r, platformKey: other.key, hwId, idea: prev.idea, lessonPlan: plan || null, planPending: plan === undefined && !planBox, planFailed: plan === null });
+    } catch (e) { if (reqId.current === id) { setPlatformKey(prev.platformKey); setToast(e.message || String(e)); } }
+    finally { if (reqId.current === id) setBusy(false); }
   };
 
   const mode = aiMode();
@@ -101,7 +110,7 @@ export default function CodeConnect({ route }) {
         {HARDWARE.map((h) => (
           <button key={h.id} onClick={() => setHwId(h.id)} className={`shrink-0 flex items-center gap-3 rounded-2xl px-4 py-3 border-2 transition text-left ${hwId === h.id ? 'border-slate-900 bg-slate-900 text-white shadow-lg' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
             <span className="text-2xl">{h.emoji}</span>
-            <span><span className="block font-extrabold text-sm leading-tight">{h.name}</span><span className={`block text-[11px] font-bold ${hwId === h.id ? 'text-slate-300' : 'text-slate-400'}`}>{h.tool}</span></span>
+            <span><span className="block font-extrabold text-sm leading-tight">{h.name}</span><span className={`block text-[11px] font-bold ${hwId === h.id ? 'text-slate-300' : 'text-slate-500'}`}>{h.tool}</span></span>
           </button>
         ))}
       </section>
@@ -113,7 +122,7 @@ export default function CodeConnect({ route }) {
           <div className="lg:col-span-2 space-y-4">
             <label className="text-lg font-extrabold flex items-center gap-2"><Sparkles className="w-6 h-6 text-amber-400" /> {hw.short}로 어떤 로봇·인공지능을 만들고 싶나요?</label>
             <div className="flex flex-col md:flex-row gap-3">
-              <input className="input text-lg flex-1" value={idea} onChange={(e) => setIdea(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && generate()} placeholder={`예: ${hw.ideas[0]}`} />
+              <input className="input text-lg flex-1" value={idea} onChange={(e) => setIdea(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); generate(); } }} enterKeyHint="go" aria-label="만들고 싶은 로봇·인공지능 아이디어" placeholder={`예: ${hw.ideas[0]}`} />
               <button onClick={generate} disabled={busy || !idea.trim()} className="btn btn-primary text-base shrink-0">{busy ? <><span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> 설계 중…</> : <><Bot className="w-5 h-5" /> 블록코딩 로직 뚝딱!</>}</button>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -174,7 +183,14 @@ export default function CodeConnect({ route }) {
         />
         </div>
       )}
-      {result?.sample && <p className="text-xs text-center text-slate-400 no-print">※ 예시 설계는 AI 호출 없이 내장된 데이터로 표시됩니다. 아이디어를 입력해 설계하면 피드백 기능도 사용할 수 있어요.</p>}
+      {toast && (
+        <div role="status" aria-live="polite" className="fixed z-50 left-1/2 -translate-x-1/2 bottom-5 w-[min(92vw,560px)] rounded-2xl bg-[#0b1220] text-white shadow-2xl px-4 py-3 flex gap-3 items-start pop no-print">
+          <AlertTriangle className="w-5 h-5 text-amber-300 shrink-0 mt-0.5" />
+          <p className="text-sm leading-relaxed flex-1">{toast}</p>
+          <button onClick={() => setToast('')} aria-label="알림 닫기" className="text-slate-300 hover:text-white"><X className="w-5 h-5" /></button>
+        </div>
+      )}
+      {result?.sample && <p className="text-xs text-center text-slate-500 no-print">※ 예시 설계는 AI 호출 없이 내장된 데이터로 표시됩니다. 아이디어를 입력해 설계하면 피드백 기능도 사용할 수 있어요.</p>}
     </div>
   );
 }

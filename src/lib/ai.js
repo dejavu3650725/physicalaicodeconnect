@@ -60,12 +60,12 @@ async function callGemini({ system, prompt, temperature = 0.6, maxOutputTokens =
   if (localKey) {
     // 개인 키 직접 호출 — 모델이 사라졌으면(404) 목록 API로 최신 Flash 모델을 찾아 자동 승계
     const model = getActiveModel();
-    const call = (m, b = body) => fetch(`${API}/models/${m}:generateContent?key=${localKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+    const call = (m, b = body) => fetch(`${API}/models/${m}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': localKey }, body: JSON.stringify(b) });
     res = await call(model); text = await res.text();
     if (res.status === 400 && /thinking/i.test(text)) { const { thinkingConfig, ...gc } = body.generationConfig; void thinkingConfig; res = await call(model, { ...body, generationConfig: gc }); text = await res.text(); }
     if (!res.ok && modelGone(res.status, text)) {
       try {
-        const lr = await fetch(`${API}/models?key=${localKey}&pageSize=200`);
+        const lr = await fetch(`${API}/models?pageSize=200`, { headers: { 'x-goog-api-key': localKey } });
         const best = lr.ok ? pickBestModel((await lr.json()).models) : null;
         if (best && best !== model) {
           const r2 = await call(best); const t2 = await r2.text();
@@ -82,11 +82,34 @@ async function callGemini({ system, prompt, temperature = 0.6, maxOutputTokens =
   if (!res.ok) {
     let msg = text;
     try { msg = JSON.parse(text)?.error?.message || JSON.parse(text)?.error || text; } catch { /* raw */ }
-    throw new Error(`AI 호출 실패 (${res.status}): ${String(msg).slice(0, 300)}`);
+    throw new Error(friendlyHttpError(res.status, String(msg)));
   }
-  const data = JSON.parse(text);
-  const out = data?.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
-  return parseJSON(out);
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('AI 응답을 받지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'); }
+  const cand = data?.candidates?.[0];
+  const block = data?.promptFeedback?.blockReason;
+  const finish = cand?.finishReason;
+  if (block || /SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION/.test(finish || '')) {
+    throw new Error('AI가 이 아이디어의 일부 표현을 안전상 이유로 처리하지 못했어요. 표현을 조금 바꿔서 다시 시도해 볼까요? (예: 위험·공격 같은 단어 대신 “피하기”, “알려주기”)');
+  }
+  const out = cand?.content?.parts?.map((p) => p.text).join('') || '';
+  if (finish === 'MAX_TOKENS') {
+    // 답이 길어 잘렸으면 상한을 늘려 한 번 더 시도한다
+    if (maxOutputTokens < 16384) return callGemini({ system, prompt, temperature, maxOutputTokens: Math.min(16384, Math.round(maxOutputTokens * 1.8)) });
+    throw new Error('설계가 너무 길어서 AI 답이 중간에 끊겼어요. 아이디어를 조금 더 짧고 구체적으로 써서 다시 시도해 주세요.');
+  }
+  if (!out.trim()) throw new Error('AI가 빈 답을 보냈어요. 잠시 뒤 다시 시도해 주세요.');
+  try { return parseJSON(out); }
+  catch { throw new Error('AI 답의 형식이 조금 어긋났어요. “다시 설계”를 한 번 더 눌러 주세요.'); }
+}
+
+function friendlyHttpError(status, msg) {
+  if (status === 429) return /quota|exhaust/i.test(msg) ? '오늘 AI 사용량이 많아 잠시 쉬는 중이에요. 조금 뒤에 다시 시도하거나, 예시 설계를 먼저 살펴봐 주세요.' : '요청이 너무 많아요. 1분 뒤에 다시 시도해 주세요.';
+  if (status === 403) return /API key|permission/i.test(msg) ? 'AI 키 권한에 문제가 있어요. AI 설정에서 키를 확인해 주세요.' : msg.slice(0, 120);
+  if (status === 400 && /API key/i.test(msg)) return 'AI 키가 올바르지 않아요. AI 설정에서 키를 다시 확인해 주세요.';
+  if (status === 413) return msg.slice(0, 120);
+  if (status >= 500) return 'AI 서버가 잠시 바빠요. 몇 초 뒤 다시 시도해 주세요.';
+  return `AI 호출 실패 (${status}): ${msg.slice(0, 200)}`;
 }
 
 /** AI 설정 화면용: 서버/로컬에서 현재 사용 중인 모델 조회 */

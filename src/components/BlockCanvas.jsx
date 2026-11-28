@@ -9,7 +9,7 @@ export default function BlockCanvas({ platformKey, blocks, animate = true, compa
   if (!plat) return null;
   return (
     <div className={`bk-canvas bk-theme-${plat.theme} ${compact ? 'bk-compact' : ''} ${animate ? 'bk-anim' : ''}`}>
-      {(!blocks || blocks.length === 0) && <div className="text-slate-400 text-sm font-semibold">블록이 없습니다.</div>}
+      {(!blocks || blocks.length === 0) && <div className="text-slate-500 text-sm font-semibold">블록이 없습니다.</div>}
       {blocks?.map((b, i) => (
         <div className="bk-stack" key={i} style={{ animationDelay: `${i * 80}ms` }}>
           <Stack platformKey={platformKey} blocks={[b]} showCategory={showCategory} isTop />
