@@ -39,7 +39,7 @@ export default function MyDesigns() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><span className="eyebrow">My Designs</span><h2 className="text-3xl md:text-4xl font-black tracking-tight mt-1">내 설계</h2><p className="text-slate-500 mt-1">{user.displayName || user.email} · {items ? `${items.length}개` : '불러오는 중…'}</p></div>
+        <div><h2 className="text-3xl md:text-4xl font-black tracking-tight mt-1">내 설계</h2><p className="text-slate-500 mt-1">{user.displayName || user.email} · {items ? `${items.length}개` : '불러오는 중…'}</p></div>
         <a href={href('/connect')} className="btn btn-primary"><Cpu className="w-5 h-5" /> 새 설계 만들기</a>
       </div>
       {err && <div role="alert" className="rounded-2xl bg-rose-50 border border-rose-200 p-4 text-sm text-rose-700">{err}</div>}

@@ -34,7 +34,7 @@ export default function SpecCard({ hw, compact = false, collapsible = false }) {
                   <li key={m.name} className="flex gap-2.5 rounded-xl bg-violet-50/70 border border-violet-100 p-2.5">
                     <span className="w-6 h-6 rounded-full bg-violet-600 text-white text-[11px] font-black grid place-items-center shrink-0">{i + 1}</span>
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5"><b className="text-slate-900 text-[13px]">{m.name}</b><span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-white text-violet-700 border border-violet-200">{m.tag}</span></div>
+                      <div className="flex flex-wrap items-center gap-1.5"><b className="text-slate-900 text-[13px]">{m.name}</b><span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-white text-slate-700 border border-violet-200">{m.tag}</span></div>
                       <p className="text-[12px] text-slate-600 leading-snug mt-0.5">{m.how}</p>
                     </div>
                   </li>
@@ -46,7 +46,7 @@ export default function SpecCard({ hw, compact = false, collapsible = false }) {
           </>
         )}
         {collapsible && (
-          <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-violet-200 bg-violet-50/50 hover:bg-violet-50 text-violet-700 text-[12px] font-extrabold py-2 transition">
+          <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-violet-200 bg-violet-50/50 hover:bg-violet-50 text-slate-700 text-[12px] font-extrabold py-2 transition">
             <BrainCircuit className="w-3.5 h-3.5" /> {open ? '접기' : `AI 융합 방법 ${(hw.aiMethods || []).length}가지 · 한계 보기`} {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         )}

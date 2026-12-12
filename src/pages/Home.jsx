@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Plug, ShieldCheck, Blocks, Wand2, Sparkles, Route, Users, ClipboardCheck, Compass, Cpu } from 'lucide-react';
+import { ArrowRight, Check, Play, Plug, ShieldCheck, Blocks, Wand2, Sparkles, Route, Users, ClipboardCheck, Compass, Cpu } from 'lucide-react';
 import { HARDWARE, HARDWARE_MAP } from '../data/hardware.js';
 import { SAMPLES } from '../data/samples.js';
 import { PLATFORMS, countBlocks, getBlockDef } from '../blocks/engine.js';
 import BlockCanvas from '../components/BlockCanvas.jsx';
 import KitIcon, { KitTile } from '../components/KitIcon.jsx';
+import FollowPlayer from '../components/FollowPlayer.jsx';
+import { LEVELS } from '../data/hardware.js';
 import { href } from '../lib/router.js';
 import { STAGES, ALGORITHM_PATTERN, ROLES } from '../lib/knowledge.js';
 
@@ -32,7 +34,7 @@ const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-m
  * 사이트 이름이 '피지컬 AI' 이므로, 인공지능 블록이 든 단계(심화)를 보여 주고 그 블록을 돋보이게 한다.
  * 한 교구가 끝나면 다음 교구로 넘어간다. 교구를 직접 고르면 그 교구에서 멈춘다. 움직임을 줄인 기기에서는 완성된 모습만.
  */
-function LiveDemo({ hwId, auto, onDone }) {
+function LiveDemo({ hwId, auto, onDone, onFollow }) {
   const hw = HARDWARE_MAP[hwId]; const sample = SAMPLES[hwId];
   const { blocks, ai, key: lvKey } = demoLevel(sample); const n = countBlocks(blocks); const wait = Math.min(n, 9);
   const still = useRef(reducedMotion()).current;
@@ -67,6 +69,7 @@ function LiveDemo({ hwId, auto, onDone }) {
           : <div className="demo-canvas" key={hwId}><BlockCanvas platformKey={sample.platformKey} blocks={blocks} compact showCategory animate={false} /></div>}
         <p className={`demo-ok ${phase === 'done' ? 'on' : ''}`}><Check className="w-4 h-4" strokeWidth={3} /> {hw.tool}에 실제로 있는 블록 {n}개{ai > 0 ? ` · 인공지능 블록 ${ai}개 포함` : ' · 코드는 블록에서 자동 변환'}</p>
       </div>
+      <button type="button" className="demo-follow" onClick={() => onFollow?.({ sample, blocks, lvKey })}><Play className="w-4 h-4" /> 이 예시, 한 블록씩 따라 조립해 보기</button>
     </div>
   );
 }
@@ -75,6 +78,7 @@ export default function Home() {
   const [hwId, setHwId] = useState('hamster');
   const [auto, setAuto] = useState(true);
   const [idea, setIdea] = useState('');
+  const [follow, setFollow] = useState(null); // 첫 화면에서 바로 여는 따라 조립 (예시 설계 — AI 호출 없음)
   const hw = HARDWARE_MAP[hwId];
   const next = () => setHwId((cur) => HARDWARE[(HARDWARE.findIndex((h) => h.id === cur) + 1) % HARDWARE.length].id);
   const go = (e) => { e.preventDefault(); window.location.hash = href('/connect', { hw: hwId, idea: idea.trim(), go: idea.trim() ? 1 : '' }).slice(1); };
@@ -106,13 +110,18 @@ export default function Home() {
               <a href={href('/tutorial')} className="inline-flex items-center gap-1.5 text-lime-300 hover:text-lime-200"><Plug className="w-4 h-4" /> 교구 연결부터 하기</a>
             </div>
           </div>
-          <div className="fade-up min-w-0" style={{ animationDelay: '.12s' }}><LiveDemo hwId={hwId} auto={auto} onDone={next} /></div>
+          <div className="fade-up min-w-0" style={{ animationDelay: '.12s' }}><LiveDemo hwId={hwId} auto={auto && !follow} onDone={next} onFollow={(f) => { setAuto(false); setFollow(f); }} /></div>
         </div>
       </section>
 
+      {follow && (
+        <FollowPlayer platformKey={follow.sample.platformKey} blocks={follow.blocks} title={follow.sample.title} levelName={LEVELS.find((x) => x.key === follow.lvKey)?.name || ''}
+          goal={follow.sample.levels[follow.lvKey]?.goal} concepts={follow.sample.levels[follow.lvKey]?.ctConcepts} tryThis={follow.sample.levels[follow.lvKey]?.tryThis} hardware={hw} onClose={() => setFollow(null)} />
+      )}
+
       {/* 하드웨어 */}
       <section>
-        <div className="max-w-2xl"><span className="eyebrow">Hardware</span><h2 className="text-3xl md:text-5xl font-black tracking-tight mt-2">어떤 교구로 수업하나요?</h2><p className="text-slate-500 mt-3 text-lg">교구를 고르면 그 교구에 실제로 있는 블록·센서·출력만 사용해 설계합니다. 없는 기능은 창의적으로 우회합니다.</p></div>
+        <div className="max-w-2xl"><h2 className="text-3xl md:text-5xl font-black tracking-tight mt-2">어떤 교구로 수업하나요?</h2><p className="text-slate-500 mt-3 text-lg">교구를 고르면 그 교구에 실제로 있는 블록·센서·출력만 사용해 설계합니다. 없는 기능은 창의적으로 우회합니다.</p></div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-10">
           {HARDWARE.map((h, i) => (
             <a key={h.id} href={href('/connect', { hw: h.id })} className="hw-card tilt fade-up block group" style={{ animationDelay: `${i * 80}ms` }}>
@@ -146,7 +155,6 @@ export default function Home() {
       <section className="rounded-[36px] bg-[#0b1220] text-white p-8 md:p-14 relative overflow-hidden">
         <div className="relative grid lg:grid-cols-[1fr_1.2fr] gap-12">
           <div>
-            <span className="eyebrow text-lime-300">Pedagogy Engine</span>
             <h2 className="text-3xl md:text-5xl font-black tracking-tight mt-2">코드만 뽑는 게 아니라,<br />수업 흐름까지 설계합니다.</h2>
             <p className="text-slate-300 mt-5 text-lg leading-relaxed">서울특별시교육청 피지컬 AI 교육자료의 교수학습 설계 구조(4단계 흐름 · 센서→AI→판단→출력 알고리즘 패턴 · 모둠 역할 · 평가 관점)를 내부 지식으로 심어, 모든 설계 결과에 <b className="text-white">학교자율시간 차시 계획·평가·안전 지도</b>를 함께 제공합니다.</p>
             <div className="mt-6 flex flex-wrap gap-2">{ROLES.map((r) => <span key={r} className="chip glass-dark text-white border-white/15"><Users className="w-3.5 h-3.5" /> {r}</span>)}</div>
@@ -168,9 +176,9 @@ export default function Home() {
 
       {/* 흐름 */}
       <section>
-        <div className="max-w-2xl"><span className="eyebrow">How it works</span><h2 className="text-3xl md:text-5xl font-black tracking-tight mt-2">수업은 이렇게 흘러가요</h2></div>
+        <div className="max-w-2xl"><h2 className="text-3xl md:text-5xl font-black tracking-tight mt-2">수업은 이렇게 흘러가요</h2></div>
         <div className="grid md:grid-cols-4 gap-5 mt-10">
-          {[[Plug, '교구 연결 튜토리얼', '게임처럼 체크포인트를 넘으며 5분 안에 연결. 현장 문제 해결법 포함.'], [Sparkles, '아이디어 → 블록 조립도', '학생 말 한 줄이 기초·기본·심화 3단계 실제 블록 조립도로.'], [Cpu, '텍스트 코드 & 조립 순서', '블록에서 자동 변환된 코드와 번호 매긴 조립 순서. 인쇄해 활동지로.'], [ClipboardCheck, '수업 흐름 · 평가 · 피드백', '4단계 차시 계획과 평가 관점, 아이디어를 더하면 블록이 즉시 업데이트.']].map(([I, t, d], i) => (
+          {[[Plug, '교구 연결 튜토리얼', '게임처럼 체크포인트를 넘으며 5분 안에 연결. 현장 문제 해결법 포함.'], [Sparkles, '아이디어 → 블록 조립도', '학생 말 한 줄이 기초·기본·심화 3단계 실제 블록 조립도로.'], [Cpu, '따라 조립 & 텍스트 코드', '큰 화면에 띄워 한 블록씩 같이 붙이고, 블록에서 자동 변환된 코드까지. 인쇄해 활동지로.'], [ClipboardCheck, '수업 흐름 · 평가 · 피드백', '4단계 차시 계획과 평가 관점, 아이디어를 더하면 블록이 즉시 업데이트.']].map(([I, t, d], i) => (
             <div key={t} className="card p-7 fade-up" style={{ animationDelay: `${i * 80}ms` }}><div className="flex items-center gap-3"><span className="step-num">{i + 1}</span><I className="w-5 h-5 text-slate-500" /></div><h3 className="font-black text-lg mt-4">{t}</h3><p className="text-sm text-slate-600 mt-2 leading-relaxed">{d}</p></div>
           ))}
         </div>

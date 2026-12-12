@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X, ZoomIn } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Maximize, Pause, Play, RotateCcw, X, ZoomIn } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
 import KitIcon from './KitIcon.jsx';
 import { blockCaption, getBlockDef, PLATFORMS } from '../blocks/engine.js';
@@ -136,7 +136,7 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
     };
     window.addEventListener('keydown', onKey);
     const old = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = old; };
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = old; try { if (document.fullscreenElement) document.exitFullscreen(); } catch { /* 무시 */ } };
   }, [next, prev, onClose]);
 
   const guide = !cur ? null
@@ -171,6 +171,7 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
           <span className="fp-tools">
             <button type="button" onClick={() => setZoom((z) => (z >= 1.6 ? 1 : z + 0.3))} title="블록 크기 바꾸기"><ZoomIn className="w-4 h-4" /> {Math.round(zoom * 100)}%</button>
             <button type="button" onClick={() => { setRest(false); setAuto((v) => !v); if (at > n) setAt(0); }} aria-pressed={auto}>{auto ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />} {auto ? '멈춤' : '자동으로 넘기기'}</button>
+            <button type="button" onClick={() => { try { if (document.fullscreenElement) document.exitFullscreen(); else root.current?.requestFullscreen?.(); } catch { /* 전체 화면을 못 쓰는 기기 */ } }} title="전체 화면 (프로젝터·전자칠판)" aria-label="전체 화면"><Maximize className="w-4 h-4" /></button>
             <button type="button" onClick={onClose} aria-label="닫기" title="닫기 (Esc)"><X className="w-4 h-4" /></button>
           </span>
         </header>

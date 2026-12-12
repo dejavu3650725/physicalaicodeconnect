@@ -79,7 +79,6 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
     <section className="space-y-6 fade-up">
       {/* 헤더 */}
       <div className="card p-6 md:p-7 relative overflow-hidden">
-        <div className="absolute -right-10 -top-10 w-48 h-48 rounded-full blur-3xl opacity-25" style={{ background: hardware.gradient }} />
         <div className="relative flex flex-col lg:flex-row lg:items-start justify-between gap-5">
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
@@ -123,9 +122,9 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
             <div><b className="text-amber-800">하드웨어 한계 돌파!</b> <span className="text-amber-900">"{result.edgeCase.wish}" → {result.edgeCase.workaround}</span></div>
           </div>
         )}
-        <div className="relative mt-3 rounded-xl px-4 py-2.5 text-sm" style={{ background: L?.soft }}>
+        <div className="relative mt-3 rounded-xl px-4 py-2.5 text-sm bg-slate-100">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-extrabold" style={{ color: L?.color }}>{L?.full} 목표</span>
+            <span className="font-extrabold text-slate-900">{L?.full} 목표</span>
             <span className="text-slate-700">{lv.goal}</span>
             <span className="ml-auto flex items-center gap-2">
               {check && (check.ok
@@ -165,7 +164,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
         {/* 블록/코드 */}
         <div id="sec-block" className={`lg:col-span-3 card p-5 md:p-6 flex flex-col scroll-mt-36 ${off('block')} ${big ? 'big-view' : ''}`}>
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 mb-4 flex-wrap">
-            <h3 className="font-extrabold text-slate-800 flex items-center gap-2"><Layers className="w-5 h-5 text-indigo-500" /> {PLATFORMS[platformKey].tool} 블록 조립도</h3>
+            <h3 className="font-extrabold text-slate-800 flex items-center gap-2"><Layers className="w-5 h-5 text-lime-600" /> {PLATFORMS[platformKey].tool} 블록 조립도</h3>
             <div className="seg no-print">
               <button className={view === 'block' ? 'on' : ''} onClick={() => setView('block')}>블록</button>
               <button className={view === 'steps' ? 'on' : ''} onClick={() => setView('steps')}><ListOrdered className="w-4 h-4 inline -mt-0.5" /> 조립 순서</button>
@@ -231,7 +230,6 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
       {onFeedback && (
         <div id="sec-idea" className={`card overflow-hidden scroll-mt-36 no-print ${off('idea')}`}>
           <div className="bg-[#0b1220] text-white p-5 md:p-6 flex items-center gap-3 relative overflow-hidden">
-            <div className="absolute -right-6 -top-6 w-32 h-32 bg-lime-400/10 rounded-full blur-2xl" />
             <div className="bg-white/10 p-2.5 rounded-2xl"><Send className="w-6 h-6 text-lime-300" /></div>
             <div><h3 className="text-lg font-extrabold">나만의 번뜩이는 아이디어 더하기</h3><p className="text-slate-300 text-sm">현재 단계({LEVELS.find((l) => l.key === level)?.name}) 코드에 어떤 기능을 더할까요? 선생님 피드백과 함께 블록이 즉시 업데이트돼요.</p></div>
           </div>
@@ -243,7 +241,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
                 <h4 className="font-extrabold text-emerald-800 flex items-center gap-2 text-lg"><CheckCircle2 className="w-6 h-6 text-emerald-600" /> 선생님의 특급 피드백 도착! 💌</h4>
                 <div className="grid md:grid-cols-2 gap-3">
                   <div className="bg-white rounded-2xl p-4 border border-emerald-100"><span className="chip bg-emerald-100 border-emerald-200 text-emerald-800 mb-2">폭풍 칭찬해요 👍</span><p className="text-slate-700 leading-relaxed text-sm">{fb.strengths}</p></div>
-                  <div className="bg-white rounded-2xl p-4 border border-amber-100"><span className="chip bg-amber-100 border-amber-200 text-amber-800 mb-2">이렇게 해볼까요? 💡</span><p className="text-slate-700 leading-relaxed text-sm">{fb.improvements}</p></div>
+                  <div className="bg-white rounded-2xl p-4 border border-amber-100"><span className="chip bg-amber-100 border-amber-200 text-amber-800 mb-2">이렇게 해볼까요?</span><p className="text-slate-700 leading-relaxed text-sm">{fb.improvements}</p></div>
                 </div>
                 {fb.edgeCase ? <div className="text-sm bg-amber-50 border border-amber-200 rounded-xl p-3"><b>우회 아이디어</b> · {fb.edgeCase.workaround}</div> : null}
                 {fb.changes?.length ? <ul className="text-sm text-emerald-900 list-disc pl-5 space-y-1">{fb.changes.map((c, i) => <li key={i}>{c}</li>)}</ul> : null}

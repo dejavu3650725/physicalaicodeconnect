@@ -83,7 +83,6 @@ function Runner({ tut }) {
         <button onClick={reset} className="text-xs font-bold text-slate-500 hover:text-slate-700 flex items-center gap-1"><RotateCcw className="w-3.5 h-3.5" /> 처음부터</button>
       </div>
       <div className="card p-6 md:p-8 relative overflow-hidden">
-        <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full opacity-15 blur-2xl" style={{ background: hw?.gradient }} />
         <div className="relative flex items-start gap-4">
           <KitTile hw={hw} size={60} />
           <div className="flex-1"><h1 className="text-2xl md:text-3xl font-black tracking-tight">{tut.title}</h1><p className="text-slate-600 mt-1.5 leading-relaxed">{tut.intro}</p>
@@ -141,7 +140,7 @@ function Runner({ tut }) {
               {state.done?.[idx] && <p className="mt-3 text-xs font-bold text-lime-700 flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> 이미 통과한 단계예요</p>}
               <button onClick={complete} disabled={!passed} className="btn btn-primary w-full mt-4">{idx === tut.steps.length - 1 ? '튜토리얼 완료!' : '다음 단계'} <ChevronRight className="w-4 h-4" /></button>
             </div>
-            <div className="card-flat p-4 text-xs text-slate-500 leading-relaxed">💡 교사 팀 티칭 팁: 모둠에서 이 화면을 함께 보며 "체크포인트 통과 → 다음 단계"를 학생이 직접 누르게 하면, 연결 과정 자체가 하나의 학습 활동이 됩니다.</div>
+            <div className="card-flat p-4 text-xs text-slate-500 leading-relaxed"><b className="text-slate-700">교사 팀 티칭 팁</b> · 모둠에서 이 화면을 함께 보며 "체크포인트 통과 → 다음 단계"를 학생이 직접 누르게 하면, 연결 과정 자체가 하나의 학습 활동이 됩니다.</div>
           </div>
         </div>
       )}

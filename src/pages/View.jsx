@@ -43,7 +43,6 @@ export default function View({ route }) {
   return (
     <div className="space-y-6">
       <div className="rounded-3xl bg-[#0b1220] text-white p-5 md:p-6 flex flex-col md:flex-row md:items-center gap-4 justify-between relative overflow-hidden">
-        <div className="aurora w-72 h-72 -right-20 -top-24" style={{ background: hw.color, opacity: .35 }} />
         <div className="relative">
           <div className="flex items-center gap-2 text-[11px] font-black tracking-widest text-lime-300 uppercase"><Share2 className="w-3.5 h-3.5" /> 공유된 설계</div>
           <p className="mt-1 font-extrabold text-lg leading-snug">다른 선생님이 <span className="text-lime-300">피지컬 AI 코드 커넥트</span>로 만든 설계입니다.</p>

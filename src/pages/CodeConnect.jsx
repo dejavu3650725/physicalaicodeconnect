@@ -135,7 +135,6 @@ export default function CodeConnect({ route }) {
 
       {/* 입력 */}
       <section className="card p-6 md:p-8 relative overflow-hidden no-print">
-        <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full opacity-15 blur-2xl" style={{ background: hw.gradient }} />
         <div className="relative grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-4">
             <label className="text-lg font-extrabold flex items-center gap-2"><Sparkles className="w-6 h-6 text-amber-400" /> {hw.short}로 어떤 로봇·인공지능을 만들고 싶나요?</label>
@@ -148,7 +147,7 @@ export default function CodeConnect({ route }) {
             </div>
             {templates.length > 0 && (
               <div className="rounded-2xl border border-violet-200 bg-violet-50/70 p-3">
-                <div className="text-[11px] font-black text-violet-700 flex items-center gap-1 mb-2"><LayoutTemplate className="w-3.5 h-3.5" /> 연구회 추천 프로젝트 템플릿 — 교육청 피지컬 AI 설계 원리 반영</div>
+                <div className="text-[11px] font-black text-slate-700 flex items-center gap-1 mb-2"><LayoutTemplate className="w-3.5 h-3.5" /> 연구회 추천 프로젝트 템플릿 — 교육청 피지컬 AI 설계 원리 반영</div>
                 <div className="flex flex-wrap gap-2">
                   {templates.map((t) => <button key={t.id} onClick={() => setIdea(t.idea)} className="text-left rounded-xl bg-white border border-violet-200 hover:border-violet-400 px-3 py-2 transition"><div className="text-sm font-extrabold text-slate-800">{t.name}</div><div className="text-[11px] text-slate-500">{t.tags.join(' · ')}</div></button>)}
                 </div>
@@ -192,7 +191,8 @@ export default function CodeConnect({ route }) {
           <div className="text-sm space-y-2">
             <p className="font-extrabold">AI 설계 중 문제가 생겼어요.</p>
             <p className="break-all">{error}</p>
-            <p className="text-rose-700">잠시 후 다시 시도해 주세요. (연결 모드: {mode.label}) 우선 <button className="underline font-bold" onClick={showSample}>예시 설계 보기</button>로 화면을 확인할 수 있어요.</p>
+            <p className="text-rose-700">잠시 후 다시 시도해 주세요. (연결 모드: {mode.label})</p>
+            <div className="flex flex-wrap gap-2 pt-1"><button className="btn btn-dark !py-2 !px-3.5 text-sm" onClick={generate}>다시 시도</button><button className="btn btn-ghost !py-2 !px-3.5 text-sm" onClick={showSample}>{hw.short} 예시 설계로 보기</button></div>
           </div>
         </div>
       )}

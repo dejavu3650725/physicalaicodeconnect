@@ -8,7 +8,7 @@ function FileRow({ item }) {
   const easy = item.kind === '쉬운 활동지';
   return (
     <a href={item.url} download={`${item.name}.${item.ext}`} className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 hover:border-lime-400 hover:shadow-md transition">
-      <span className={`grid place-items-center w-10 h-10 rounded-xl shrink-0 ${easy ? 'bg-violet-100 text-violet-600' : item.ext === 'pdf' ? 'bg-sky-100 text-sky-600' : 'bg-lime-100 text-lime-700'}`}>{easy ? <Accessibility className="w-5 h-5" /> : <I className="w-5 h-5" />}</span>
+      <span className={`grid place-items-center w-10 h-10 rounded-xl shrink-0 ${easy ? 'bg-violet-100 text-slate-500' : item.ext === 'pdf' ? 'bg-sky-100 text-sky-600' : 'bg-lime-100 text-lime-700'}`}>{easy ? <Accessibility className="w-5 h-5" /> : <I className="w-5 h-5" />}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-[11px] font-extrabold text-slate-500">{item.note || item.kind} · {item.ext.toUpperCase()}</span>
         <span className="block font-bold text-slate-800 leading-snug break-keep">{item.name.replace(/^[0-9-]+차시_/, '').replace(/_/g, ' ')}</span>
@@ -22,7 +22,6 @@ export default function Materials() {
   return (
     <div className="space-y-12">
       <section className="hero rounded-[36px] p-8 md:p-14">
-        <div className="aurora w-[30rem] h-[30rem] -right-32 -top-32" style={{ background: '#a3e635' }} />
         <div className="relative max-w-3xl">
           <span className="chip glass-dark text-lime-200 border-white/15"><BookOpen className="w-3.5 h-3.5" /> 학교자율시간 17차시 자료</span>
           <h1 className="mt-5 text-4xl md:text-6xl font-black tracking-tight leading-[1.05]">AI 피지컬 넛지<br /><span className="gradient-text">스타트업 프로젝트</span></h1>

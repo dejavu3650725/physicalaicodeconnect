@@ -9,7 +9,6 @@ export default function Guide() {
   return (
     <div className="space-y-14">
       <section className="hero rounded-[36px] p-8 md:p-14">
-        <div className="aurora w-[30rem] h-[30rem] -right-32 -top-32" style={{ background: '#38bdf8' }} />
         <div className="relative max-w-3xl">
           <span className="chip glass-dark text-lime-200 border-white/15"><Compass className="w-3.5 h-3.5" /> 연구회 수업 설계 프레임워크</span>
           <h1 className="mt-5 text-4xl md:text-6xl font-black tracking-tight leading-[1.05]">피지컬 AI 융합 수업,<br /><span className="gradient-text">이 구조로 설계합니다.</span></h1>
@@ -18,14 +17,13 @@ export default function Guide() {
       </section>
 
       <section>
-        <span className="eyebrow">Stage Model</span>
-        <h2 className="text-3xl md:text-4xl font-black tracking-tight mt-2 flex items-center gap-2"><Route className="w-7 h-7 text-violet-500" /> 4단계 수업 흐름 (학교자율시간 4~6차시)</h2>
+        <h2 className="text-3xl md:text-4xl font-black tracking-tight mt-2 flex items-center gap-2"><Route className="w-7 h-7 text-lime-600" /> 4단계 수업 흐름 (학교자율시간 4~6차시)</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
           {STAGES.map((s, i) => (
             <div key={s.key} className="card p-6 tilt">
               <span className="step-num">{i + 1}</span>
               <h3 className="font-black text-lg mt-4">{s.name}</h3>
-              <div className="text-[11px] font-bold text-violet-600">{s.en}</div>
+              <div className="text-[11px] font-bold text-slate-500">{s.en}</div>
               <p className="text-sm text-slate-600 mt-3 leading-relaxed">{s.desc}</p>
             </div>
           ))}
@@ -39,16 +37,14 @@ export default function Guide() {
       </section>
 
       <section>
-        <span className="eyebrow">Unplugged Warm-ups</span>
-        <h2 className="text-3xl md:text-4xl font-black tracking-tight mt-2 flex items-center gap-2"><Puzzle className="w-7 h-7 text-fuchsia-500" /> 언플러그드 도입 활동 유형</h2>
+        <h2 className="text-3xl md:text-4xl font-black tracking-tight mt-2 flex items-center gap-2"><Puzzle className="w-7 h-7 text-lime-600" /> 언플러그드 도입 활동 유형</h2>
         <p className="text-slate-500 mt-2">교구를 켜기 전, 개념을 몸으로 먼저 익히는 10~15분 놀이. 설계 결과의 수업 흐름에 단계별로 자동 추천됩니다.</p>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-          {Object.entries(WARMUPS).map(([k, w]) => <div key={k} className="card-flat p-5"><b className="text-fuchsia-800">{w.title}</b><p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{w.summary}</p></div>)}
+          {Object.entries(WARMUPS).map(([k, w]) => <div key={k} className="card-flat p-5"><b className="text-slate-900">{w.title}</b><p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{w.summary}</p></div>)}
         </div>
       </section>
 
       <section>
-        <span className="eyebrow">Project Templates</span>
         <h2 className="text-3xl md:text-4xl font-black tracking-tight mt-2">교구별 추천 프로젝트 템플릿</h2>
         <div className="grid md:grid-cols-2 gap-5 mt-8">
           {HARDWARE.map((h) => (
