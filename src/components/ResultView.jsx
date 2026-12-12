@@ -323,10 +323,9 @@ function LessonPlan({ hardware, level, plan, pending, failed }) {
     <section className="card overflow-hidden">
       <div className="p-6 md:p-7 border-b border-slate-100 flex flex-wrap items-start gap-4 justify-between">
         <div>
-          <span className="eyebrow">Lesson Flow</span>
-          <h3 className="text-2xl font-black tracking-tight mt-1 flex items-center gap-2"><Route className="w-6 h-6 text-violet-500" /> 학교자율시간 수업 흐름</h3>
+          <h3 className="text-2xl font-black tracking-tight flex items-center gap-2"><Route className="w-6 h-6 text-lime-600" /> 학교자율시간 수업 흐름</h3>
           <p className="text-sm text-slate-500 mt-1">교육청 피지컬 AI 교육자료의 교수학습 설계 구조(4단계 · 센서→AI→판단→출력)를 이 프로젝트에 맞게 구체화했습니다.</p>
-          {pending && <p className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-violet-700 bg-violet-50 border border-violet-100 rounded-full px-3 py-1"><RefreshCw className="w-3.5 h-3.5 animate-spin" /> 이 프로젝트에 맞는 차시 계획을 작성하고 있어요… (아래는 기본 4단계 틀)</p>}
+          {pending && <p className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 rounded-full px-3 py-1"><RefreshCw className="w-3.5 h-3.5 animate-spin" /> 이 프로젝트에 맞는 차시 계획을 작성하고 있어요… (아래는 기본 4단계 틀)</p>}
           {failed && !plan && <p className="mt-2 inline-flex items-center gap-2 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-full px-3 py-1"><AlertTriangle className="w-3.5 h-3.5" /> 맞춤 차시 계획을 받지 못해 기본 4단계 틀을 보여드려요. 다시 설계하면 재시도됩니다.</p>}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -334,20 +333,26 @@ function LessonPlan({ hardware, level, plan, pending, failed }) {
           <span className="chip"><Users className="w-3.5 h-3.5" /> 3인 1모둠 · {ROLES.length}역할</span>
         </div>
       </div>
-      <div className="p-6 md:p-7 grid lg:grid-cols-4 gap-4">
+      {/* 시간 띠 — 네 단계가 전체 시간에서 차지하는 만큼 */}
+      <div className="px-6 md:px-7 pt-6">
+        <div className="time-band" role="img" aria-label={`전체 ${total}분: ${stages.map((st) => `${st.meta.name} ${st.minutes}분`).join(', ')}`}>
+          {stages.map((st, i) => <span key={i} style={{ flexGrow: st.minutes || 1, '--i': i }}><b>{i + 1}</b><em>{st.minutes}분</em></span>)}
+        </div>
+      </div>
+      <div className="p-6 md:p-7 !pt-4 grid lg:grid-cols-4 gap-4">
         {stages.map((st, i) => (
-          <div key={i} className="rounded-3xl border border-slate-200 bg-gradient-to-b from-slate-50 to-white p-5 flex flex-col">
-            <div className="flex items-center gap-3"><span className="step-num">{i + 1}</span><div><div className="font-black text-slate-800 leading-tight">{st.meta.name}</div><div className="text-[11px] font-bold text-violet-600">{st.meta.en} · {st.minutes}분</div></div></div>
+          <div key={i} className="rounded-3xl border border-slate-200 bg-white p-5 flex flex-col">
+            <div className="flex items-center gap-3"><span className="step-num">{i + 1}</span><div><div className="font-black text-slate-800 leading-tight">{st.meta.name}</div><div className="text-[12px] font-bold text-slate-500">{st.minutes}분 · {Math.round((st.minutes || 0) / 40) || 1}차시</div></div></div>
             <h4 className="font-extrabold mt-4 text-slate-900">{st.title}</h4>
-            <ul className="mt-2 space-y-1.5 text-sm text-slate-700 flex-1">{(st.activities || []).map((a, j) => <li key={j} className="flex gap-2"><span className="text-violet-500 font-black">▸</span><span>{a}</span></li>)}</ul>
-            {st.teacherTip ? <p className="mt-3 text-xs text-amber-800 bg-amber-50 border border-amber-100 rounded-xl p-2.5">💡 {st.teacherTip}</p> : null}
+            <ul className="mt-2 space-y-1.5 text-sm text-slate-700 flex-1">{(st.activities || []).map((a, j) => <li key={j} className="flex gap-2"><span className="mt-[.55em] w-1.5 h-1.5 rounded-full bg-lime-500 shrink-0" /><span>{a}</span></li>)}</ul>
+            {st.teacherTip ? <p className="mt-3 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-2.5"><b className="text-slate-900">교사 팁</b> · {st.teacherTip}</p> : null}
           </div>
         ))}
       </div>
       <div className="px-6 md:px-7 pb-7 grid md:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-fuchsia-50 border border-fuchsia-100 p-4 text-sm"><b className="text-fuchsia-800 flex items-center gap-1.5"><Puzzle className="w-4 h-4" /> 언플러그드 도입 · {warm.title}</b><p className="text-slate-700 mt-1.5 leading-relaxed">{warm.summary}</p></div>
-        <div className="rounded-2xl bg-sky-50 border border-sky-100 p-4 text-sm"><b className="text-sky-800 flex items-center gap-1.5"><Route className="w-4 h-4" /> 알고리즘 흐름</b><ul className="mt-1.5 space-y-1 text-slate-700">{(plan?.algorithmFlow?.length ? plan.algorithmFlow : ALGORITHM_PATTERN).map((a, i) => <li key={i}>{a}</li>)}</ul></div>
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-4 text-sm"><b className="text-emerald-800 flex items-center gap-1.5"><ClipboardCheck className="w-4 h-4" /> 평가 관점</b><ul className="mt-1.5 space-y-1 text-slate-700">{(plan?.assessment?.length ? plan.assessment : hints.assessment).slice(0, 5).map((a, i) => <li key={i}>• {a}</li>)}</ul></div>
+        <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm"><b className="text-slate-900 flex items-center gap-1.5"><Puzzle className="w-4 h-4" /> 언플러그드 도입 · {warm.title}</b><p className="text-slate-700 mt-1.5 leading-relaxed">{warm.summary}</p></div>
+        <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm"><b className="text-slate-900 flex items-center gap-1.5"><Route className="w-4 h-4" /> 알고리즘 흐름</b><ul className="mt-1.5 space-y-1 text-slate-700">{(plan?.algorithmFlow?.length ? plan.algorithmFlow : ALGORITHM_PATTERN).map((a, i) => <li key={i}>{a}</li>)}</ul></div>
+        <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-sm"><b className="text-slate-900 flex items-center gap-1.5"><ClipboardCheck className="w-4 h-4" /> 평가 관점</b><ul className="mt-1.5 space-y-1 text-slate-700">{(plan?.assessment?.length ? plan.assessment : hints.assessment).slice(0, 5).map((a, i) => <li key={i}>• {a}</li>)}</ul></div>
         <div className="rounded-2xl bg-rose-50 border border-rose-100 p-4 text-sm"><b className="text-rose-800 flex items-center gap-1.5"><ShieldAlert className="w-4 h-4" /> 안전 지도</b><ul className="mt-1.5 space-y-1 text-slate-700">{(plan?.safety?.length ? plan.safety : hints.safety.length ? hints.safety : ['교구 충전·전원 상태 확인', '활동 공간 정리 및 안전 거리 확보']).slice(0, 5).map((a, i) => <li key={i}>• {a}</li>)}</ul>{(plan?.extensions?.length ? plan.extensions : hints.extensions).length ? <p className="mt-2 text-xs text-slate-500"><b>확장</b> · {(plan?.extensions?.length ? plan.extensions : hints.extensions).slice(0, 2).join(' / ')}</p> : null}</div>
       </div>
     </section>

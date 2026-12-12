@@ -312,3 +312,21 @@
 }
 @media (prefers-reduced-motion: reduce) { .fp, .bk-now, .bk-chak, .fp-drawer-in, .fp-rest, .fp-wins li { animation: none; } .bk-chak { display: none; } .fp-side li, .fp-progress i { transition: none; } }
 @media print { .fp { display: none; } }
+
+/* 따라 조립 — 커서가 블록을 끌고 온다 */
+.fp-cursor { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; transition: transform .5s cubic-bezier(.3, .7, .2, 1); will-change: transform; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
+.fp-cursor svg { display: block; margin: -3px 0 0 -5px; }
+.fp-cursor span { position: absolute; left: 16px; top: 14px; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 12px; border-radius: 8px; color: #fff; font-size: 13px; font-weight: 800; box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); opacity: 0; transform: scale(.7); transform-origin: top left; transition: opacity .15s, transform .25s cubic-bezier(.2, 1.35, .4, 1); }
+.fp-cursor.drag span { opacity: 1; transform: rotate(-3deg); }
+.fp-carry .bk-now { visibility: hidden; animation: none; } .fp-carry .bk-chak { display: none; }
+@media (max-width: 760px), (prefers-reduced-motion: reduce) { .fp-cursor { display: none; } }
+
+/* 수업 흐름 — 시간 띠 */
+.time-band { display: flex; gap: 4px; height: 38px; }
+.time-band span { min-width: 54px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 12px; background: #0b1220; color: #fff; font-size: 12.5px; font-weight: 800; transform-origin: left center; animation: band-in .6s cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i) * .12s); }
+.time-band span:nth-child(even) { background: #1e293b; }
+.time-band b { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #a3e635; color: #0b1220; font-size: 11px; font-weight: 900; flex-shrink: 0; }
+.time-band em { font-style: normal; white-space: nowrap; }
+@keyframes band-in { from { opacity: 0; transform: scaleX(.2); } }
+@media (prefers-reduced-motion: reduce) { .time-band span { animation: none; } }
+@media print { .time-band span { animation: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }

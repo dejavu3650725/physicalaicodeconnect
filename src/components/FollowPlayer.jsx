@@ -83,6 +83,10 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
   const [rest, setRest] = useState(false); // 자동 재생이 쉬어 가는 중
   const [zoom, setZoom] = useState(1);
   const stage = useRef(null);
+  const root = useRef(null);
+  const [carry, setCarry] = useState(''); // '' | 'pick'(꾸러미로 간다) | 'drag'(블록을 끌고 온다)
+  const [pos, setPos] = useState(null); // 커서 자리
+  const lastAt = useRef(0);
   const plat = PLATFORMS[platformKey];
   const cats = useMemo(() => Object.entries(plat?.colors || {}).map(([key, c]) => ({ key, ...c })), [plat]);
   const used = useMemo(() => new Set(steps.map((s) => s.catKey)), [steps]);
@@ -110,6 +114,19 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
     else if (stage.current) stage.current.scrollTop = 0;
   }, [at, zoom]);
 
+  // 커서가 꾸러미에서 블록을 꺼내 끌고 와 붙인다 — 영상의 "마우스를 따라" 그대로.
+  // 앞으로 한 칸 갈 때만, 넓은 화면에서만. 끌고 오는 동안 새 블록은 자리만 잡고 숨어 있다가 도착하면 '착' 붙는다.
+  useEffect(() => {
+    const forward = at === lastAt.current + 1; lastAt.current = at;
+    if (!forward || at < 1 || at > n || reduced() || window.innerWidth < 760) { setCarry(''); return undefined; }
+    const center = (el, dx = 0.5, dy = 0.5) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width * dx, y: r.top + r.height * dy }; };
+    setCarry('pick');
+    const t0 = setTimeout(() => { const li = root.current?.querySelector('.fp-side li.on'); if (li) setPos(center(li, 0.55, 0.6)); }, 30);
+    const t1 = setTimeout(() => { const el = stage.current?.querySelector('.bk-now'); if (el) { const r = el.getBoundingClientRect(); setPos({ x: r.left + 26, y: r.top + r.height * 0.55 }); } setCarry('drag'); }, 520);
+    const t2 = setTimeout(() => setCarry(''), 1060);
+    return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); };
+  }, [at, n]);
+
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') { onClose?.(); return; }
@@ -131,7 +148,7 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
 
   // 카드 안에서 열려도 화면 전체를 덮도록 body 에 직접 붙인다 (조상에 transform 이 있으면 fixed 가 갇힌다)
   return createPortal(
-    <div className="fp" role="dialog" aria-modal="true" aria-label="따라 조립" style={{ '--kit': hardware?.color || '#8ad000' }}>
+    <div ref={root} className={`fp ${carry ? 'fp-carry' : ''}`} role="dialog" aria-modal="true" aria-label="따라 조립" style={{ '--kit': hardware?.color || '#8ad000' }}>
       {/* 왼쪽 — 블록 꾸러미 */}
       <aside className="fp-side" aria-hidden={done}>
         <p className="fp-side-h">블록 꾸러미</p>
@@ -203,6 +220,12 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
           </div>
         )}
       </section>
+      {pos && !done && at >= 1 && (
+        <div className={`fp-cursor ${carry}`} style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 3l14 8.2-6.2 1.5L9.6 19 5 3z" fill="#0b1220" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+          {cur && <span style={{ background: cur.color }}>{short(cur.text, 16)}</span>}
+        </div>
+      )}
     </div>,
     document.body,
   );

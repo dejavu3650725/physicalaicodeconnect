@@ -30,7 +30,6 @@ function Picker() {
       <div className="grid sm:grid-cols-2 gap-5">
         {HARDWARE.map((h) => { const t = TUTORIALS[h.tutorial]; const st = load(t.id); const done = Object.values(st.done || {}).filter(Boolean).length; return (
           <a key={h.id} href={href('/tutorial/' + t.id)} className="card p-6 flex gap-5 hover:-translate-y-0.5 transition-transform relative overflow-hidden">
-            <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full opacity-20" style={{ background: h.gradient }} />
             <KitTile hw={h} size={60} />
             <div className="flex-1 min-w-0"><h3 className="font-black text-lg leading-snug">{t.title}</h3><p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{t.intro}</p>
               <div className="mt-3 flex items-center gap-3 text-xs font-bold text-slate-500"><span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> 약 {t.minutes}분</span><span>{t.steps.length}단계</span><span className="flex items-center gap-1"><Trophy className="w-3.5 h-3.5 text-amber-500" /> {t.badge}</span></div>
