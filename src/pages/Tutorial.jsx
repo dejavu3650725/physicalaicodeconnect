@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import KitIcon, { KitTile, LevelBars } from '../components/KitIcon.jsx';
 import { CheckCircle2, ChevronLeft, ChevronRight, HelpCircle, RotateCcw, Trophy, Wrench, Clock, Plug, Cpu } from 'lucide-react';
 import { TUTORIALS } from '../data/tutorials.js';
 import { HARDWARE } from '../data/hardware.js';
@@ -30,7 +31,7 @@ function Picker() {
         {HARDWARE.map((h) => { const t = TUTORIALS[h.tutorial]; const st = load(t.id); const done = Object.values(st.done || {}).filter(Boolean).length; return (
           <a key={h.id} href={href('/tutorial/' + t.id)} className="card p-6 flex gap-5 hover:-translate-y-0.5 transition-transform relative overflow-hidden">
             <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full opacity-20" style={{ background: h.gradient }} />
-            <div className="text-5xl">{h.emoji}</div>
+            <KitTile hw={h} size={60} />
             <div className="flex-1 min-w-0"><h3 className="font-black text-lg leading-snug">{t.title}</h3><p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{t.intro}</p>
               <div className="mt-3 flex items-center gap-3 text-xs font-bold text-slate-500"><span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> 약 {t.minutes}분</span><span>{t.steps.length}단계</span><span className="flex items-center gap-1"><Trophy className="w-3.5 h-3.5 text-amber-500" /> {t.badge}</span></div>
               <div className="progress-bar mt-3"><div style={{ width: `${(done / t.steps.length) * 100}%` }} /></div>
@@ -85,7 +86,7 @@ function Runner({ tut }) {
       <div className="card p-6 md:p-8 relative overflow-hidden">
         <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full opacity-15 blur-2xl" style={{ background: hw?.gradient }} />
         <div className="relative flex items-start gap-4">
-          <div className="text-5xl">{tut.emoji}</div>
+          <KitTile hw={hw} size={60} />
           <div className="flex-1"><h1 className="text-2xl md:text-3xl font-black tracking-tight">{tut.title}</h1><p className="text-slate-600 mt-1.5 leading-relaxed">{tut.intro}</p>
             <div className="mt-4 flex items-center gap-3"><div className="progress-bar flex-1"><div style={{ width: `${(doneCount / tut.steps.length) * 100}%` }} /></div><span className="text-sm font-black text-slate-700 shrink-0">{doneCount}/{tut.steps.length}</span></div>
           </div>

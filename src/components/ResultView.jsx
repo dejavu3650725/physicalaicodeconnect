@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import KitIcon, { KitTile, LevelBars } from './KitIcon.jsx';
 import { Layers, Code2, ListOrdered, Settings2, Sparkles, Lightbulb, Send, CheckCircle2, AlertTriangle, Wand2, Globe2, ArrowRightLeft, Printer, RefreshCw, ShieldCheck, Maximize2, Minimize2, Play, ChevronLeft, ChevronRight, PartyPopper } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
 import CodePanel from './CodePanel.jsx';
@@ -80,7 +81,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
         <div className="relative flex flex-col lg:flex-row lg:items-start justify-between gap-5">
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="chip" style={{ background: hardware.color + '22', borderColor: hardware.color + '55', color: '#0f172a' }}>{hardware.emoji} {hardware.name}</span>
+              <span className="chip" style={{ background: hardware.color + '22', borderColor: hardware.color + '55', color: '#0f172a' }}><KitIcon id={hardware.id} size={16} color={hardware.color} /> {hardware.name}</span>
               <span className="chip">{PLATFORMS[platformKey].tool}</span>
               {variantOptions?.length > 1 && (
                 <button onClick={onSwapVariant} className="chip hover:bg-slate-200 transition" title="햄스터 ↔ 햄스터S 블록으로 다시 설계"><ArrowRightLeft className="w-3.5 h-3.5" /> {variantOptions.find((v) => v.key === platformKey)?.label} 전환</button>
@@ -107,7 +108,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
                     <span className="flex items-center gap-1.5 text-[11px] font-black" style={{ color: on ? 'rgba(255,255,255,.9)' : L.color }}><span className="w-5 h-5 rounded-full grid place-items-center text-[10px] font-black" style={{ background: on ? '#fff' : L.color, color: on ? L.color : '#fff' }}>{i + 1}</span>STEP {i + 1}</span>
                     <span className="text-[11px] font-bold hidden sm:inline-flex items-center gap-1" style={{ color: on ? 'rgba(255,255,255,.9)' : '#475569' }}>{result.check && (result.check[L.key]?.ok ? <ShieldCheck className="w-3.5 h-3.5" title="단계 규칙 통과" /> : <AlertTriangle className="w-3.5 h-3.5" title="단계 규칙 미충족" />)}{n} 블록</span>
                   </div>
-                  <div className="sm:mt-2 flex flex-col sm:flex-row items-center gap-0.5 sm:gap-1.5 text-base sm:text-lg md:text-xl font-black whitespace-nowrap" style={{ color: on ? '#fff' : '#0f172a' }}><span className="text-xl sm:text-base leading-none">{L.emoji}</span><span>{L.name}</span><span className="text-[11px] sm:text-xs md:text-sm font-bold truncate max-w-full" style={{ color: on ? 'rgba(255,255,255,.92)' : '#334155' }}><span className="hidden sm:inline">· </span>{L.sub}</span></div>
+                  <div className="sm:mt-2 flex flex-col sm:flex-row items-center gap-0.5 sm:gap-1.5 text-base sm:text-lg md:text-xl font-black whitespace-nowrap" style={{ color: on ? '#fff' : '#0f172a' }}><LevelBars level={L.key} size={18} /><span>{L.name}</span><span className="text-[11px] sm:text-xs md:text-sm font-bold truncate max-w-full" style={{ color: on ? 'rgba(255,255,255,.92)' : '#334155' }}><span className="hidden sm:inline">· </span>{L.sub}</span></div>
                   <p className="text-[12px] mt-1 leading-snug hidden md:block" style={{ color: on ? 'rgba(255,255,255,.92)' : '#475569' }}>{L.desc}</p>
                 </button>
               );
@@ -149,7 +150,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
       {/* 고정 바 — 어디서든 단계 전환 + 구역 이동 */}
       <div ref={barRef} className="result-bar no-print">
         <div className="seg" role="tablist" aria-label="수준별 단계">
-          {LEVELS.map((x) => <button key={x.key} role="tab" aria-selected={level === x.key} className={level === x.key ? 'on' : ''} onClick={() => setLevel(x.key)} style={level === x.key ? { color: x.color } : undefined}>{x.emoji} {x.name}</button>)}
+          {LEVELS.map((x) => <button key={x.key} role="tab" aria-selected={level === x.key} className={level === x.key ? 'on' : ''} onClick={() => setLevel(x.key)} style={level === x.key ? { color: x.color } : undefined}><LevelBars level={x.key} size={13} /> {x.name}</button>)}
         </div>
         <div className="hidden lg:flex items-center gap-1 ml-auto">
           {SECTIONS.map((x) => <button key={x.key} onClick={() => goSection(x.key)} className="chip hover:bg-slate-200 !bg-transparent !border-transparent"><x.icon className="w-3.5 h-3.5" /> {x.label}</button>)}
@@ -163,11 +164,11 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 mb-4 flex-wrap">
             <h3 className="font-extrabold text-slate-800 flex items-center gap-2"><Layers className="w-5 h-5 text-indigo-500" /> {PLATFORMS[platformKey].tool} 블록 조립도</h3>
             <div className="seg no-print">
-              <button className={view === 'block' ? 'on' : ''} onClick={() => setView('block')}>🧱 블록</button>
+              <button className={view === 'block' ? 'on' : ''} onClick={() => setView('block')}>블록</button>
               <button className={view === 'steps' ? 'on' : ''} onClick={() => setView('steps')}><ListOrdered className="w-4 h-4 inline -mt-0.5" /> 조립 순서</button>
               <button className={view === 'code' ? 'on' : ''} onClick={() => setView('code')}><Code2 className="w-4 h-4 inline -mt-0.5" /> 텍스트 코드</button>
             </div>
-            {big && <div className="seg">{LEVELS.map((x) => <button key={x.key} className={level === x.key ? 'on' : ''} onClick={() => setLevel(x.key)}>{x.emoji} {x.name}</button>)}</div>}
+            {big && <div className="seg">{LEVELS.map((x) => <button key={x.key} className={level === x.key ? 'on' : ''} onClick={() => setLevel(x.key)}><LevelBars level={x.key} size={13} /> {x.name}</button>)}</div>}
             <button onClick={() => setBig(!big)} className="chip hover:bg-slate-200 no-print" aria-pressed={big} title="프로젝터·전자칠판용 큰 화면 (Esc로 닫기)">{big ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />} {big ? '원래 크기' : '크게 보기'}</button>
           </div>
           {isDrone && (
@@ -228,7 +229,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
           <div className="bg-[#0b1220] text-white p-5 md:p-6 flex items-center gap-3 relative overflow-hidden">
             <div className="absolute -right-6 -top-6 w-32 h-32 bg-lime-400/10 rounded-full blur-2xl" />
             <div className="bg-white/10 p-2.5 rounded-2xl"><Send className="w-6 h-6 text-lime-300" /></div>
-            <div><h3 className="text-lg font-extrabold">나만의 번뜩이는 아이디어 더하기 💡</h3><p className="text-slate-300 text-sm">현재 단계({LEVELS.find((l) => l.key === level)?.name}) 코드에 어떤 기능을 더할까요? 선생님 피드백과 함께 블록이 즉시 업데이트돼요.</p></div>
+            <div><h3 className="text-lg font-extrabold">나만의 번뜩이는 아이디어 더하기</h3><p className="text-slate-300 text-sm">현재 단계({LEVELS.find((l) => l.key === level)?.name}) 코드에 어떤 기능을 더할까요? 선생님 피드백과 함께 블록이 즉시 업데이트돼요.</p></div>
           </div>
           <div className="p-5 md:p-6 bg-slate-50/60 space-y-4">
             <textarea value={userIdea} onChange={(e) => setUserIdea(e.target.value)} className="input h-28 resize-none" placeholder={`예: ${hardware.id === 'microbit' ? '목표 걸음 수에 도달하면 친구에게 라디오로 알려주고 싶어요.' : hardware.id === 'tory' ? '착륙하기 전에 LED를 세 번 깜빡이며 소리도 나게 하고 싶어요.' : '장애물을 발견하면 멈추는 것뿐 아니라 LED를 빨갛게 켜고 경고음도 내고 싶어요.'}`} />
@@ -246,7 +247,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
                   <div className="flex items-center justify-between flex-wrap gap-3">
                     <h4 className="font-extrabold text-slate-800 flex items-center gap-2"><Sparkles className="w-5 h-5 text-amber-400" /> 아이디어가 더해진 알고리즘 🚀</h4>
                     <div className="flex gap-2 items-center">
-                      <div className="seg"><button className={fbView === 'block' ? 'on' : ''} onClick={() => setFbView('block')}>🧱 블록</button><button className={fbView === 'code' ? 'on' : ''} onClick={() => setFbView('code')}>💻 코드</button></div>
+                      <div className="seg"><button className={fbView === 'block' ? 'on' : ''} onClick={() => setFbView('block')}>블록</button><button className={fbView === 'code' ? 'on' : ''} onClick={() => setFbView('code')}>💻 코드</button></div>
                       {onApplyFeedback && <button className="btn btn-primary !py-2 !px-3 text-xs" onClick={() => { onApplyFeedback(level, fb.blocks); setFb(null); setUserIdea(''); }}>이 버전을 {LEVELS.find((l) => l.key === level)?.name} 단계에 적용</button>}
                     </div>
                   </div>

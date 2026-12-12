@@ -1,4 +1,5 @@
 import React from 'react';
+import KitIcon, { KitTile, LevelBars } from '../components/KitIcon.jsx';
 import { Compass, Route, Users, ClipboardCheck, Puzzle, ArrowRight, Cpu, Sparkles } from 'lucide-react';
 import { STAGES, ALGORITHM_PATTERN, ASSESSMENT_LENSES, ROLES, TEMPLATES, WARMUPS } from '../lib/knowledge.js';
 import { HARDWARE } from '../data/hardware.js';
@@ -52,7 +53,7 @@ export default function Guide() {
         <div className="grid md:grid-cols-2 gap-5 mt-8">
           {HARDWARE.map((h) => (
             <div key={h.id} className="card overflow-hidden">
-              <div className="p-5 flex items-center gap-3" style={{ background: h.gradient }}><span className="text-3xl">{h.emoji}</span><div className="text-white"><div className="font-black text-lg drop-shadow">{h.name}</div><div className="text-xs font-bold opacity-90">{h.tool}</div></div></div>
+              <div className="p-5 flex items-center gap-3 bg-[#0b1220]" style={{ boxShadow: `inset 0 -3px 0 ${h.color}` }}><KitIcon id={h.id} size={40} color={h.color} className="text-white" /><div className="text-white"><div className="font-black text-lg drop-shadow">{h.name}</div><div className="text-xs font-bold opacity-90">{h.tool}</div></div></div>
               <div className="p-5 space-y-2">
                 {(TEMPLATES[h.id] || []).map((t) => (
                   <a key={t.id} href={href('/connect', { hw: h.id, idea: t.idea })} className="flex items-center gap-3 rounded-xl border border-slate-200 hover:border-slate-400 p-3 transition group">

@@ -47,7 +47,7 @@ export default function View({ route }) {
         <div className="relative">
           <div className="flex items-center gap-2 text-[11px] font-black tracking-widest text-lime-300 uppercase"><Share2 className="w-3.5 h-3.5" /> 공유된 설계</div>
           <p className="mt-1 font-extrabold text-lg leading-snug">다른 선생님이 <span className="text-lime-300">피지컬 AI 코드 커넥트</span>로 만든 설계입니다.</p>
-          <p className="text-sm text-slate-300 mt-1">아이디어: “{r.idea}” · {hw.emoji} {hw.name} · 가입 없이 아래 결과를 그대로 보고, 인쇄해 쓸 수 있어요.</p>
+          <p className="text-sm text-slate-300 mt-1">아이디어: “{r.idea}” · {hw.name} · 가입 없이 아래 결과를 그대로 보고, 인쇄해 쓸 수 있어요.</p>
         </div>
         <div className="relative flex flex-wrap gap-2 shrink-0">
           <a href={href('/connect', { hw: r.hwId, idea: r.idea })} className="btn btn-primary !py-3"><Sparkles className="w-5 h-5" /> 이 아이디어로 나도 설계</a>

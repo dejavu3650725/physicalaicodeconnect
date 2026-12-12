@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import KitIcon, { KitTile, LevelBars } from '../components/KitIcon.jsx';
 import { FolderOpen, LogIn, Trash2, Globe2, Lock, Link2, ExternalLink, Cpu, Check } from 'lucide-react';
 import { isFirebaseEnabled, useAuth, signIn, listMyDesigns, deleteDesign, setDesignPublic, shortShareUrl, inAppBrowser, externalBrowserUrl } from '../lib/firebase.js';
 import { copyText } from '../lib/share.js';
@@ -50,10 +51,10 @@ export default function MyDesigns() {
             <div key={it.id} className="card overflow-hidden flex flex-col">
               <div className="h-2" style={{ background: hw.gradient }} />
               <div className="p-5 flex-1">
-                <div className="flex items-center gap-2 text-xs font-bold text-slate-500"><span className="text-lg">{hw.emoji}</span>{hw.name}<span className="ml-auto">{when ? when.toLocaleDateString('ko-KR') : ''}</span></div>
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-500"><KitTile hw={hw} size={26} />{hw.name}<span className="ml-auto">{when ? when.toLocaleDateString('ko-KR') : ''}</span></div>
                 <h3 className="font-black text-lg mt-2 leading-tight">“{it.title}”</h3>
                 <p className="text-sm text-slate-600 mt-1 line-clamp-2">{it.summary || it.idea}</p>
-                <div className="flex gap-1.5 mt-3">{LEVELS.map((L) => <span key={L.key} className="text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: L.soft, color: L.color }}>{L.emoji} {it.blockCount?.[L.key] ?? '-'}</span>)}</div>
+                <div className="flex gap-1.5 mt-3">{LEVELS.map((L) => <span key={L.key} className="text-[11px] font-bold px-2 py-0.5 rounded-full" style={{ background: L.soft, color: L.color }}><LevelBars level={L.key} size={11} /> {it.blockCount?.[L.key] ?? '-'}</span>)}</div>
               </div>
               <div className="px-5 pb-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
                 <a href={href('/d/' + it.id)} className="chip hover:bg-slate-200"><ExternalLink className="w-3.5 h-3.5" /> 열기</a>

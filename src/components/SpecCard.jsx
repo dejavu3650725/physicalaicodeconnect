@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import KitIcon, { KitTile, LevelBars } from './KitIcon.jsx';
 import { Plug, Radar, Zap, BrainCircuit, Info, Ban, ChevronDown, ChevronUp } from 'lucide-react';
 import { href } from '../lib/router.js';
 
@@ -19,7 +20,7 @@ export default function SpecCard({ hw, compact = false, collapsible = false }) {
   return (
     <aside className="rounded-3xl bg-white border border-slate-200 shadow-[0_10px_30px_-20px_rgba(11,18,32,.35)] overflow-hidden">
       <div className="px-5 py-3.5 flex items-center justify-between gap-3" style={{ background: `linear-gradient(90deg, ${hw.color}22, transparent)` }}>
-        <div className="flex items-center gap-2 min-w-0"><span className="text-xl">{hw.emoji}</span><div className="min-w-0"><b className="text-slate-900 block leading-tight">{hw.name}</b><span className="text-[11px] font-bold text-slate-500">{hw.tool} · 사양 카드</span></div></div>
+        <div className="flex items-center gap-2 min-w-0"><KitTile hw={hw} size={36} /><div className="min-w-0"><b className="text-slate-900 block leading-tight">{hw.name}</b><span className="text-[11px] font-bold text-slate-500">{hw.tool} · 사양 카드</span></div></div>
         <a href={href('/tutorial/' + hw.tutorial)} className="chip bg-white hover:bg-slate-100 shrink-0"><Plug className="w-3.5 h-3.5" /> 연결 튜토리얼</a>
       </div>
       <div className={`px-5 pb-4 pt-4 space-y-4 ${compact ? 'text-sm' : ''}`}>

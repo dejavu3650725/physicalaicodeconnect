@@ -107,7 +107,7 @@ export async function renderCard(result, levelKey = 'standard') {
 
   // 교구 칩
   const chipY = P + 62; ctx.font = `800 18px ${FONT}`;
-  const chipText = `${hw?.emoji || ''} ${hw?.name || ''} · ${plat.tool}`; const cw = ctx.measureText(chipText).width + 36;
+  const chipText = `${hw?.name || ''} · ${plat.tool}`; const cw = ctx.measureText(chipText).width + 36;
   rr(ctx, P, chipY, cw, 40, 20); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.fillText(chipText, P + 18, chipY + 21);
 
@@ -120,7 +120,7 @@ export async function renderCard(result, levelKey = 'standard') {
   let lx = P; const ly = chipY + 210;
   for (const lv of LEVELS) {
     const n = countBlocks(result.levels?.[lv.key]?.blocks || []); const on = lv.key === levelKey;
-    ctx.font = `800 17px ${FONT}`; const t = `${lv.emoji} ${lv.name} · ${n}블록`; const tw = ctx.measureText(t).width + 30;
+    ctx.font = `800 17px ${FONT}`; const t = `${lv.name} · ${n}블록`; const tw = ctx.measureText(t).width + 30;
     rr(ctx, lx, ly, tw, 38, 19); ctx.fillStyle = on ? lv.color : 'rgba(255,255,255,.1)'; ctx.fill();
     ctx.fillStyle = on ? '#fff' : 'rgba(255,255,255,.75)'; ctx.fillText(t, lx + 15, ly + 20); lx += tw + 10;
   }

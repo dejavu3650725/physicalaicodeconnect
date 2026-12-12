@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import KitIcon, { KitTile, LevelBars } from '../components/KitIcon.jsx';
 import { Bot, Sparkles, AlertTriangle, Eye, LayoutTemplate, X, Check } from 'lucide-react';
 import { HARDWARE, HARDWARE_MAP } from '../data/hardware.js';
 import { TEMPLATES } from '../lib/knowledge.js';
@@ -114,6 +115,10 @@ export default function CodeConnect({ route }) {
   };
 
   const mode = aiMode();
+  // 첫 화면에서 아이디어를 적고 넘어왔으면(go=1) 바로 설계를 시작한다 — 한 번만
+  const autoRan = useRef(false);
+  useEffect(() => { if (route.query.go === '1' && !autoRan.current && idea.trim() && idea === route.query.idea) { autoRan.current = true; try { window.history.replaceState(null, '', href('/connect', { hw: hwId, idea })); } catch { /* 무시 */ } generate(); } }, [idea, route.query.go]); // eslint-disable-line react-hooks/exhaustive-deps
+
 
   return (
     <div className="space-y-8">
@@ -122,7 +127,7 @@ export default function CodeConnect({ route }) {
       <section className="flex gap-3 overflow-x-auto scrollbar-thin pb-1 no-print">
         {HARDWARE.map((h) => (
           <button key={h.id} onClick={() => setHwId(h.id)} className={`shrink-0 flex items-center gap-3 rounded-2xl px-4 py-3 border-2 transition text-left ${hwId === h.id ? 'border-slate-900 bg-slate-900 text-white shadow-lg' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
-            <span className="text-2xl">{h.emoji}</span>
+            <KitTile hw={h} size={40} />
             <span><span className="block font-extrabold text-sm leading-tight">{h.name}</span><span className={`block text-[11px] font-bold ${hwId === h.id ? 'text-slate-300' : 'text-slate-500'}`}>{h.tool}</span></span>
           </button>
         ))}
@@ -165,7 +170,7 @@ export default function CodeConnect({ route }) {
       {busy && (
         <div ref={busyRef} className="card p-7 md:p-10 no-print" role="status" aria-live="polite">
           <div className="flex items-center gap-4 max-w-xl mx-auto">
-            <div className="w-14 h-14 rounded-3xl grid place-items-center text-white animate-bounce shrink-0" style={{ background: hw.gradient }}><Bot className="w-8 h-8" /></div>
+            <span className="load-blocks shrink-0" style={{ '--kit': hw.color }} aria-hidden="true"><i /><i /><i /></span>
             <div><p className="text-lg md:text-xl font-extrabold leading-snug">인공지능 쌤이 {hw.short} 블록을 조립하고 있어요!</p><p className="text-sm text-slate-500 mt-0.5">보통 10초 안팎 걸려요.</p></div>
           </div>
           <ol className="mt-6 max-w-xl mx-auto space-y-2">
