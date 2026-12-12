@@ -403,3 +403,24 @@
   .rise, .rise.in { opacity: 1; animation: none; }
 }
 @media print { .rise, .rise.in { opacity: 1; animation: none; } }
+
+/* 꾸러미 색 짝짓기 — 이 조립도에 쓰인 꾸러미와 개수 */
+.cat-legend { display: flex; flex-wrap: wrap; gap: 5px; }
+.cat-legend li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 7px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #1e293b; background: color-mix(in srgb, var(--c) 12%, #fff); border: 1.5px solid color-mix(in srgb, var(--c) 45%, #fff); }
+.cat-legend li i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
+.cat-legend li b { font-weight: 900; color: var(--c); filter: brightness(.8); }
+.cat-legend.dark { margin-bottom: 10px; }
+.cat-legend.dark li { color: #e2e8f0; background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); font-size: 11px; padding: 3px 8px 3px 6px; opacity: .35; transition: opacity .35s, border-color .35s, background .35s; transition-delay: calc(.3s + var(--i) * .16s); }
+.cat-legend.dark li b { color: #fff; filter: none; opacity: .7; }
+.cat-legend.dark.on li { opacity: 1; border-color: var(--c); background: color-mix(in srgb, var(--c) 22%, transparent); }
+.demo-canvas, .demo-wait { height: 226px; }
+.bk-value.bk-now, .bk-bool.bk-now { position: relative; }
+
+/* 칸에 끼우는 블록(육각형·동그라미)은 테두리 대신 빛으로 — 모양이 잘려 있어 그림자 테두리가 안 보인다 */
+.bk-bool.bk-now, .bk-value.bk-now { box-shadow: none; animation: fp-slot 1.2s ease-out both; filter: brightness(1.18) saturate(1.15); }
+@keyframes fp-slot { 0% { opacity: 0; transform: translate(-40px, -22px) scale(1.15); filter: brightness(2.2); } 35% { opacity: 1; transform: none; filter: brightness(2.2); } 55% { filter: brightness(1.1); } 75% { filter: brightness(1.9); } 100% { filter: brightness(1.18) saturate(1.15); } }
+.fp-canvas .bk-block:has(> .bk-now), .fp-canvas .bk-block:has(> * > .bk-now), .fp-canvas .bk-block:has(> * > * > .bk-now) { box-shadow: 0 0 0 3px rgba(163, 230, 53, .9), 0 0 0 9px rgba(163, 230, 53, .2); z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .bk-bool.bk-now, .bk-value.bk-now { animation: none; } }
+.demo-canvas .bk-bool.bk-ai, .demo-canvas .bk-value.bk-ai { box-shadow: none; filter: brightness(1.25) saturate(1.2); }
+.cat-legend.dark { flex-wrap: nowrap; overflow: hidden; gap: 4px; -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent); mask-image: linear-gradient(90deg, #000 90%, transparent); }
+.cat-legend.dark li { flex-shrink: 0; font-size: 10.5px; padding: 3px 7px 3px 5px; gap: 4px; } .cat-legend.dark li i { width: 9px; height: 9px; }

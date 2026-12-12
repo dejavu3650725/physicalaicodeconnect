@@ -5,7 +5,7 @@ import { SAMPLES } from '../data/samples.js';
 import { PLATFORMS, countBlocks, getBlockDef } from '../blocks/engine.js';
 import BlockCanvas from '../components/BlockCanvas.jsx';
 import KitIcon, { KitTile } from '../components/KitIcon.jsx';
-import FollowPlayer from '../components/FollowPlayer.jsx';
+import FollowPlayer, { CatLegend } from '../components/FollowPlayer.jsx';
 import { LEVELS } from '../data/hardware.js';
 import { href } from '../lib/router.js';
 import { STAGES, ALGORITHM_PATTERN, ROLES } from '../lib/knowledge.js';
@@ -109,6 +109,7 @@ function LiveDemo({ hwId, auto, onDone, onFollow }) {
       <div className={`demo-wire ${phase !== 'type' ? 'on' : ''}`} aria-hidden="true"><i /></div>
       <div className="demo-stage">
         <div className="demo-kit"><KitTile hw={hw} size={38} /><span><b>{hw.name}</b><em>{hw.tool} 블록{lvKey === 'advanced' ? ' · 심화' : ''}</em></span>{ai > 0 && <span className={`demo-ai ${phase !== 'type' ? 'on' : ''}`}><Sparkles className="w-3.5 h-3.5" /> 인공지능 블록 {ai}개</span>}</div>
+        <CatLegend platformKey={sample.platformKey} blocks={blocks} className={`dark ${phase !== 'type' ? 'on' : ''}`} />
         {phase === 'type'
           ? <div className="demo-wait" aria-hidden="true">{[0, 1, 2, 3].map((k) => <i key={k} style={{ width: `${46 + ((k * 37) % 40)}%` }} />)}</div>
           : <div className={`demo-canvas ${phase === 'done' ? 'run' : ''}`} key={hwId}><BlockCanvas platformKey={sample.platformKey} blocks={blocks} compact showCategory animate={false} /><i className="demo-scan" /></div>}

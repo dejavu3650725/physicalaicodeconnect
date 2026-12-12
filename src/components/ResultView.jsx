@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import KitIcon, { KitTile, LevelBars } from './KitIcon.jsx';
 import { Layers, Code2, ListOrdered, Settings2, Sparkles, Lightbulb, Send, CheckCircle2, AlertTriangle, Wand2, Globe2, ArrowRightLeft, Printer, RefreshCw, ShieldCheck, Maximize2, Minimize2, Play, ChevronLeft, ChevronRight, PartyPopper } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
-import FollowPlayer from './FollowPlayer.jsx';
+import FollowPlayer, { CatLegend } from './FollowPlayer.jsx';
 import CodePanel from './CodePanel.jsx';
 import ShareBar from './ShareBar.jsx';
 import { blockCaption, compileTree, countBlocks, getBlockDef, PLATFORMS } from '../blocks/engine.js';
@@ -186,6 +186,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
           {unknown.length > 0 && (
             <div className="mb-3 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 flex gap-2"><AlertTriangle className="w-4 h-4 shrink-0" /> 실제 {PLATFORMS[platformKey].tool}에 없는 블록 {unknown.length}개를 자동으로 제외했습니다: {[...new Set(unknown.map((u) => u.type))].join(', ')}</div>
           )}
+          {view === 'block' && <CatLegend platformKey={platformKey} blocks={shown} className="mb-3" />}
           {view === 'block' && <div className="big-zoom"><BlockCanvas key={level + (ground ? '-g' : '')} platformKey={platformKey} blocks={shown} /></div>}
           {view === 'steps' && <div className="big-zoom"><StepsView key={level + (ground ? '-g' : '')} steps={steps} /></div>}
           {view === 'code' && <CodePanel key={level + (ground ? '-g' : '')} platformKey={platformKey} blocks={shown} />}

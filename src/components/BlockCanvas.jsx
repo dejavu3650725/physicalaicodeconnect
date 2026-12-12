@@ -45,8 +45,8 @@ function Block({ platformKey, node, showCategory, isLast, delay = 0 }) {
   const now = (node._now ? ' bk-now' : '') + ai; // 따라 조립에서 방금 붙인 블록
   const chak = node._now ? <span className="bk-chak" aria-hidden="true">착!</span> : null;
 
-  if (def.shape === 'value') return <span className={`bk-value${ai}`} style={style}>{content}</span>;
-  if (def.shape === 'boolean') return <span className={`bk-bool${ai}`} style={style}>{content}</span>;
+  if (def.shape === 'value') return <span className={`bk-value${now}`} style={style}>{content}{chak}</span>;
+  if (def.shape === 'boolean') return <span className={`bk-bool${now}`} style={style}>{content}{chak}</span>;
 
   if (def.shape === 'hat') {
     return (
