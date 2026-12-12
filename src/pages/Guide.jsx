@@ -1,6 +1,6 @@
 import React from 'react';
 import KitIcon, { KitTile, LevelBars } from '../components/KitIcon.jsx';
-import { Compass, Route, Users, ClipboardCheck, Puzzle, ArrowRight, Cpu, Sparkles } from 'lucide-react';
+import { Compass, Route, Users, ClipboardCheck, Puzzle, ArrowRight, Cpu, Blocks } from 'lucide-react';
 import { STAGES, ALGORITHM_PATTERN, ASSESSMENT_LENSES, ROLES, TEMPLATES, WARMUPS } from '../lib/knowledge.js';
 import { HARDWARE } from '../data/hardware.js';
 import { href } from '../lib/router.js';
@@ -31,7 +31,7 @@ export default function Guide() {
       </section>
 
       <section className="grid lg:grid-cols-3 gap-6">
-        <div className="card p-7"><h3 className="font-black text-lg flex items-center gap-2"><Sparkles className="w-5 h-5 text-sky-500" /> 알고리즘 패턴</h3><ol className="mt-4 space-y-2 text-sm text-slate-700">{ALGORITHM_PATTERN.map((a) => <li key={a} className="rounded-xl bg-sky-50 border border-sky-100 px-3 py-2 font-semibold">{a}</li>)}</ol><p className="text-xs text-slate-500 mt-3">모든 프로젝트를 “센서 입력 → AI 인식 → 판단 → 출력”의 데이터 흐름으로 설계합니다. 기초 단계는 ①④, 기본은 ①③④, 심화는 ①②③④.</p></div>
+        <div className="card p-7"><h3 className="font-black text-lg flex items-center gap-2"><Blocks className="w-5 h-5 text-sky-500" /> 알고리즘 패턴</h3><ol className="mt-4 space-y-2 text-sm text-slate-700">{ALGORITHM_PATTERN.map((a) => <li key={a} className="rounded-xl bg-sky-50 border border-sky-100 px-3 py-2 font-semibold">{a}</li>)}</ol><p className="text-xs text-slate-500 mt-3">모든 프로젝트를 “센서 입력 → AI 인식 → 판단 → 출력”의 데이터 흐름으로 설계합니다. 기초 단계는 ①④, 기본은 ①③④, 심화는 ①②③④.</p></div>
         <div className="card p-7"><h3 className="font-black text-lg flex items-center gap-2"><Users className="w-5 h-5 text-amber-500" /> 모둠 역할(3인 1조)</h3><ul className="mt-4 space-y-2 text-sm text-slate-700">{ROLES.map((r) => <li key={r} className="rounded-xl bg-amber-50 border border-amber-100 px-3 py-2 font-semibold">{r}</li>)}</ul><p className="text-xs text-slate-500 mt-3">차시마다 역할을 돌려 모두가 연결·코딩·AI 학습을 경험하게 합니다.</p></div>
         <div className="card p-7"><h3 className="font-black text-lg flex items-center gap-2"><ClipboardCheck className="w-5 h-5 text-emerald-500" /> 평가 관점</h3><ul className="mt-4 space-y-2 text-sm text-slate-700">{ASSESSMENT_LENSES.map((r) => <li key={r} className="flex gap-2"><span className="text-emerald-500 font-black">✓</span>{r}</li>)}</ul></div>
       </section>

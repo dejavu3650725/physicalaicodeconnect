@@ -3,6 +3,7 @@
 //  - URL: JSON → deflate-raw(CompressionStream) → base64url → #/view?d=...
 //  - 카드: 1200×630 PNG, 제목·교구·3단계·선택 단계 블록 미리보기·연구회 로고
 // ============================================================
+import { drawBrandMark } from '../components/BrandMark.jsx';
 import { blockCaption, getBlockDef, PLATFORMS, countBlocks } from '../blocks/engine.js';
 import { HARDWARE_MAP, LEVELS } from '../data/hardware.js';
 
@@ -99,8 +100,7 @@ export async function renderCard(result, levelKey = 'standard') {
   ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 1; for (let x = 0; x < W; x += 44) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } for (let y = 0; y < H; y += 44) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
   // 브랜드
-  rr(ctx, P, P - 8, 40, 40, 12); const bg = ctx.createLinearGradient(P, P, P + 40, P + 40); bg.addColorStop(0, '#76b900'); bg.addColorStop(1, '#22c55e'); ctx.fillStyle = bg; ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.font = `900 22px ${FONT}`; ctx.textBaseline = 'middle'; ctx.fillText('🤖', P + 8, P + 13);
+  drawBrandMark(ctx, P, P - 8, 40); ctx.textBaseline = 'middle';
   ctx.font = `900 26px ${FONT}`; ctx.fillStyle = '#fff'; ctx.fillText('피지컬 AI', P + 52, P + 12);
   const w1 = ctx.measureText('피지컬 AI ').width; ctx.fillStyle = '#a3e635'; ctx.fillText('코드 커넥트', P + 52 + w1, P + 12);
   ctx.font = `700 15px ${FONT}`; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.textAlign = 'right'; ctx.fillText(ORG, W - P, P + 12); ctx.textAlign = 'left';

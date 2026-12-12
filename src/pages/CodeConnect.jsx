@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import KitIcon, { KitTile, LevelBars } from '../components/KitIcon.jsx';
-import { Bot, Sparkles, AlertTriangle, Eye, LayoutTemplate, X, Check } from 'lucide-react';
+import { Bot, Blocks, AlertTriangle, Eye, LayoutTemplate, X, Check } from 'lucide-react';
 import { HARDWARE, HARDWARE_MAP } from '../data/hardware.js';
 import { TEMPLATES } from '../lib/knowledge.js';
 import { SAMPLES } from '../data/samples.js';
@@ -137,7 +137,7 @@ export default function CodeConnect({ route }) {
       <section className="card p-6 md:p-8 relative overflow-hidden no-print">
         <div className="relative grid lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-4">
-            <label className="text-lg font-extrabold flex items-center gap-2"><Sparkles className="w-6 h-6 text-amber-400" /> {hw.short}로 어떤 로봇·인공지능을 만들고 싶나요?</label>
+            <label className="text-lg font-extrabold flex items-center gap-2"><Blocks className="w-6 h-6 text-amber-400" /> {hw.short}로 어떤 로봇·인공지능을 만들고 싶나요?</label>
             <div className="flex flex-col md:flex-row gap-3">
               <input className="input text-lg flex-1" value={idea} onChange={(e) => setIdea(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); generate(); } }} enterKeyHint="go" aria-label="만들고 싶은 로봇·인공지능 아이디어" placeholder={`예: ${hw.ideas[0]}`} />
               <button onClick={generate} disabled={busy || !idea.trim()} className="btn btn-primary text-base shrink-0">{busy ? <><span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> 설계 중…</> : <><Bot className="w-5 h-5" /> 블록코딩 로직 뚝딱!</>}</button>

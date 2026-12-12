@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Play, Plug, ShieldCheck, Blocks, Wand2, Sparkles, Route, Users, ClipboardCheck, Compass, Cpu } from 'lucide-react';
+import { ArrowRight, Check, Play, Plug, Blocks, Route, Users, Compass, Cpu } from 'lucide-react';
 import { HARDWARE, HARDWARE_MAP } from '../data/hardware.js';
 import { SAMPLES } from '../data/samples.js';
 import { PLATFORMS, countBlocks, getBlockDef } from '../blocks/engine.js';
@@ -108,7 +108,7 @@ function LiveDemo({ hwId, auto, onDone, onFollow }) {
       </div>
       <div className={`demo-wire ${phase !== 'type' ? 'on' : ''}`} aria-hidden="true"><i /></div>
       <div className="demo-stage">
-        <div className="demo-kit"><KitTile hw={hw} size={38} /><span><b>{hw.name}</b><em>{hw.tool} 블록{lvKey === 'advanced' ? ' · 심화' : ''}</em></span>{ai > 0 && <span className={`demo-ai ${phase !== 'type' ? 'on' : ''}`}><Sparkles className="w-3.5 h-3.5" /> 인공지능 블록 {ai}개</span>}</div>
+        <div className="demo-kit"><KitTile hw={hw} size={38} /><span><b>{hw.name}</b><em>{hw.tool} 블록{lvKey === 'advanced' ? ' · 심화' : ''}</em></span>{ai > 0 && <span className={`demo-ai ${phase !== 'type' ? 'on' : ''}`}><Blocks className="w-3.5 h-3.5" /> 인공지능 블록 {ai}개</span>}</div>
         <CatLegend platformKey={sample.platformKey} blocks={blocks} className={`dark ${phase !== 'type' ? 'on' : ''}`} />
         {phase === 'type'
           ? <div className="demo-wait" aria-hidden="true">{[0, 1, 2, 3].map((k) => <i key={k} style={{ width: `${46 + ((k * 37) % 40)}%` }} />)}</div>
@@ -196,14 +196,14 @@ export default function Home() {
       </section>
 
       {/* 어떻게 다른가 */}
-      <section className="grid lg:grid-cols-3 gap-6">
+      <section className="why rise">
         {[
-          { icon: Blocks, title: '블록 이름 1:1 일치', body: '엔트리(entryjs 소스), 메이크코드 한국어 UI, 스파이크 앱 표기를 카탈로그로 고정. AI는 카탈로그 안에서만 조립하고, 없는 블록은 자동 차단·수정 요청됩니다.', color: '#4562f5' },
-          { icon: ShieldCheck, title: '코드는 블록에서 자동 생성', body: 'AI가 코드를 “쓰지” 않습니다. 조립도에서 엔트리 파이썬 · roboid · MakeCode JS/Python · SPIKE Python을 결정적으로 변환해 존재하지 않는 명령이 끼어들 수 없습니다.', color: '#00b6b1' },
-          { icon: Wand2, title: '하드웨어 한계 돌파', body: '“하늘을 나는 햄스터”처럼 교구 한계를 넘는 상상도 거부하지 않고, 실제 센서·출력으로 표현하는 대안을 제시해 학생의 동기를 지켜줍니다.', color: '#f59e0b' },
-        ].map((f, i) => { const I = f.icon; return (
-          <div key={f.title} className="card p-8 tilt rise" style={{ '--i': i }}><div className="w-12 h-12 rounded-2xl grid place-items-center bg-[#0b1220] text-lime-300"><I className="w-6 h-6" /></div><h3 className="font-black text-xl mt-5">{f.title}</h3><p className="text-[15px] text-slate-600 leading-relaxed mt-2">{f.body}</p></div>
-        ); })}
+          { title: '블록 이름이 교구와 똑같습니다', body: '엔트리, 메이크코드 한국어 화면, 스파이크 앱에 적힌 이름을 그대로 목록으로 고정했습니다. 목록에 없는 블록은 쓰지 못합니다.' },
+          { title: '코드는 블록에서 바꿔 냅니다', body: '코드를 새로 지어내지 않습니다. 조립한 블록을 엔트리 파이썬, MakeCode, SPIKE Python으로 그대로 옮기므로 없는 명령이 끼어들지 않습니다.' },
+          { title: '안 되는 상상도 받아 줍니다', body: '“하늘을 나는 햄스터”처럼 교구로 못 하는 생각은 거절하지 않고, 그 교구의 센서와 출력으로 표현할 길을 보여 줍니다.' },
+        ].map((f) => (
+          <div key={f.title} className="why-row"><h3>{f.title}</h3><p>{f.body}</p></div>
+        ))}
       </section>
 
       {/* 설계 원리 */}
@@ -232,11 +232,11 @@ export default function Home() {
       {/* 흐름 */}
       <section>
         <div className="max-w-2xl"><h2 className="text-3xl md:text-5xl font-black tracking-tight mt-2">수업은 이렇게 흘러가요</h2></div>
-        <div className="grid md:grid-cols-4 gap-5 mt-10">
-          {[[Plug, '교구 연결 튜토리얼', '게임처럼 체크포인트를 넘으며 5분 안에 연결. 현장 문제 해결법 포함.'], [Sparkles, '아이디어 → 블록 조립도', '학생 말 한 줄이 기초·기본·심화 3단계 실제 블록 조립도로.'], [Cpu, '따라 조립 & 텍스트 코드', '큰 화면에 띄워 한 블록씩 같이 붙이고, 블록에서 자동 변환된 코드까지. 인쇄해 활동지로.'], [ClipboardCheck, '수업 흐름 · 평가 · 피드백', '4단계 차시 계획과 평가 관점, 아이디어를 더하면 블록이 즉시 업데이트.']].map(([I, t, d], i) => (
-            <div key={t} className="card p-7 rise" style={{ '--i': i }}><div className="flex items-center gap-3"><span className="step-num">{i + 1}</span><I className="w-5 h-5 text-slate-500" /></div><h3 className="font-black text-lg mt-4">{t}</h3><p className="text-sm text-slate-600 mt-2 leading-relaxed">{d}</p></div>
+        <ol className="flow rise">
+          {[['교구 연결', '체크포인트를 넘으며 5분 안에 연결합니다. 현장에서 자주 막히는 곳의 해결법도 있습니다.'], ['말 한 줄을 블록으로', '학생의 말이 기초·기본·심화 세 단계의 실제 블록 조립도가 됩니다.'], ['따라 조립', '큰 화면에 띄워 한 블록씩 같이 붙입니다. 코드로도 보고, 인쇄해 활동지로 씁니다.'], ['수업 흐름과 평가', '차시 계획과 평가 관점이 함께 나옵니다. 아이디어를 더하면 블록이 바뀝니다.']].map(([t, d], i) => (
+            <li key={t}><span className="flow-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>
           ))}
-        </div>
+        </ol>
       </section>
     </div>
   );

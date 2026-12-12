@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import KitIcon, { KitTile, LevelBars } from '../components/KitIcon.jsx';
-import { CheckCircle2, ChevronLeft, ChevronRight, HelpCircle, RotateCcw, Trophy, Wrench, Clock, Plug, Cpu } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, HelpCircle, RotateCcw, Trophy, Wrench, Clock, Cpu } from 'lucide-react';
 import { TUTORIALS } from '../data/tutorials.js';
 import { HARDWARE } from '../data/hardware.js';
 import Visual from '../components/Visuals.jsx';
@@ -11,6 +11,40 @@ function load(id) { try { return JSON.parse(localStorage.getItem(KEY(id)) || '{}
 function save(id, v) { try { localStorage.setItem(KEY(id), JSON.stringify(v)); } catch { /* ignore */ } }
 
 function Rich({ text }) { return <>{String(text).split('**').map((t, i) => (i % 2 === 1 ? <b key={i} className="text-slate-900">{t}</b> : t))}</>; }
+
+// 글 앞의 그림 문자를 떼어 낸다 — 뜻은 줄의 모양(초록 띠 = 알아 두기, 주황 띠 = 주의)으로 전한다
+const PICTO = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{2712}\u{2728}\u{2B50}\u{2705}]\uFE0F?\s*/gu;
+const clean = (t) => String(t).replace(PICTO, '').trim();
+const CIRCLED = /[①②③④⑤⑥⑦⑧⑨]/;
+/** 본문 한 줄 → { kind: 'tip' | 'warn' | 'list' | 'text', ... } */
+function parseLine(raw) {
+  const t = String(raw);
+  if (/^\s*(⚠|🛑|🚫)/u.test(t)) return { kind: 'warn', text: clean(t) };
+  if (/^\s*💡/u.test(t)) return { kind: 'tip', text: clean(t) };
+  if (CIRCLED.test(t)) {
+    const parts = t.split(/(?=[①②③④⑤⑥⑦⑧⑨])/).map((x) => x.trim()).filter(Boolean);
+    const lead = CIRCLED.test(parts[0]) ? '' : clean(parts.shift());
+    return { kind: 'list', lead: lead.replace(/[:：]\s*$/, ''), items: parts.map((x) => clean(x.replace(/^[①②③④⑤⑥⑦⑧⑨]\s*/, '').replace(/\s*→\s*$/, ''))) };
+  }
+  return { kind: 'text', text: clean(t) };
+}
+function Body({ lines }) {
+  return (
+    <div className="space-y-3">
+      {lines.map((raw, i) => {
+        const l = parseLine(raw);
+        if (l.kind === 'list') return (
+          <div key={i}>
+            {l.lead && <p className="text-[15px] leading-relaxed text-slate-700 mb-2"><Rich text={l.lead} /></p>}
+            <ol className="tut-list">{l.items.map((it, k) => <li key={k}><span className="tut-n">{k + 1}</span><span><Rich text={it} /></span></li>)}</ol>
+          </div>
+        );
+        if (l.kind === 'tip' || l.kind === 'warn') return <p key={i} className={`tut-note ${l.kind}`}><Rich text={l.text} /></p>;
+        return <p key={i} className="text-[15px] leading-relaxed text-slate-700"><Rich text={l.text} /></p>;
+      })}
+    </div>
+  );
+}
 
 function Confetti() {
   const pieces = useMemo(() => Array.from({ length: 70 }, (_, i) => ({ left: Math.random() * 100, delay: Math.random() * 0.8, color: ['#76b900', '#22c55e', '#f59e0b', '#0ea5e9', '#e11d48', '#8b5cf6'][i % 6], dur: 2 + Math.random() * 1.5 })), []);
@@ -26,14 +60,14 @@ export default function Tutorial({ route }) {
 function Picker() {
   return (
     <div className="space-y-8">
-      <div><span className="chip bg-lime-50 border-lime-200 text-lime-800"><Plug className="w-3.5 h-3.5" /> 인터랙티브 연결 튜토리얼</span><h1 className="text-3xl md:text-4xl font-black tracking-tight mt-3">게임 튜토리얼처럼, 5분 만에 교구 연결</h1><p className="text-slate-500 mt-2 max-w-2xl">각 단계마다 체크포인트(퀴즈·체크리스트)를 통과하며 진행합니다. "잘 안 되나요?"를 열면 현장에서 자주 생기는 문제의 해결법이 나옵니다. 진행 상황은 이 브라우저에 저장돼요.</p></div>
+      <div><h1 className="text-3xl md:text-4xl font-black tracking-tight">게임 튜토리얼처럼, 5분 만에 교구 연결</h1><p className="text-slate-500 mt-2 max-w-2xl">각 단계마다 체크포인트(퀴즈·체크리스트)를 통과하며 진행합니다. "잘 안 되나요?"를 열면 현장에서 자주 생기는 문제의 해결법이 나옵니다. 진행 상황은 이 브라우저에 저장돼요.</p></div>
       <div className="grid sm:grid-cols-2 gap-5">
         {HARDWARE.map((h) => { const t = TUTORIALS[h.tutorial]; const st = load(t.id); const done = Object.values(st.done || {}).filter(Boolean).length; return (
           <a key={h.id} href={href('/tutorial/' + t.id)} className="card p-6 flex gap-5 hover:-translate-y-0.5 transition-transform relative overflow-hidden">
             <KitTile hw={h} size={60} />
             <div className="flex-1 min-w-0"><h3 className="font-black text-lg leading-snug">{t.title}</h3><p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{t.intro}</p>
               <div className="mt-3 flex items-center gap-3 text-xs font-bold text-slate-500"><span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> 약 {t.minutes}분</span><span>{t.steps.length}단계</span><span className="flex items-center gap-1"><Trophy className="w-3.5 h-3.5 text-amber-500" /> {t.badge}</span></div>
-              <div className="progress-bar mt-3"><div style={{ width: `${(done / t.steps.length) * 100}%` }} /></div>
+              {done > 0 && <div className="mt-3 flex items-center gap-2"><div className="progress-bar flex-1"><div style={{ width: `${(done / t.steps.length) * 100}%` }} /></div><span className="text-xs font-bold text-slate-500">{done}/{t.steps.length}</span></div>}
             </div>
           </a>
         ); })}
@@ -100,9 +134,9 @@ function Runner({ tut }) {
       </div>
 
       {allDone && idx === tut.steps.length - 1 && state.done?.[idx] ? (
-        <div className="card p-10 text-center pop border-lime-300 bg-gradient-to-br from-lime-50 to-white">
+        <div className="card p-10 text-center pop border-lime-300 bg-[#f6fbea]">
           <Trophy className="w-16 h-16 text-amber-500 mx-auto" />
-          <h2 className="text-3xl font-black mt-3">🏅 "{tut.badge}" 배지 획득!</h2>
+          <h2 className="text-3xl font-black mt-3">{tut.badge} 배지를 받았어요</h2>
           <p className="text-slate-600 mt-2">모든 연결 단계를 통과했어요. 이제 진짜 수업 설계로 넘어가 볼까요?</p>
           <div className="mt-6 flex justify-center gap-3 flex-wrap"><a href={href('/connect', { hw: hw?.id })} className="btn btn-primary"><Cpu className="w-5 h-5" /> {hw?.short} 코드 커넥트로 가기</a><a href={href('/tutorial')} className="btn btn-ghost">다른 교구 튜토리얼</a></div>
         </div>
@@ -111,11 +145,11 @@ function Runner({ tut }) {
           <div className="lg:col-span-3 card p-6 md:p-7 space-y-5">
             <div className="flex items-center gap-3"><span className="w-9 h-9 rounded-2xl bg-slate-900 text-white grid place-items-center font-black">{idx + 1}</span><h2 className="text-xl md:text-2xl font-black">{step.title}</h2></div>
             <Visual id={step.visual} />
-            <ul className="space-y-2.5">{step.body.map((b, i) => <li key={i} className="text-[15px] leading-relaxed text-slate-700 flex gap-2"><span className="text-lime-600 font-black shrink-0">▸</span><span><Rich text={b} /></span></li>)}</ul>
+            <Body lines={step.body} />
             {step.trouble?.length ? (
               <div className="rounded-2xl border border-amber-200 bg-amber-50/70">
                 <button onClick={() => setShowTrouble(!showTrouble)} className="w-full flex items-center gap-2 px-4 py-3 text-sm font-extrabold text-amber-800"><Wrench className="w-4 h-4" /> 잘 안 되나요? 현장 해결법 {showTrouble ? '▲' : '▼'}</button>
-                {showTrouble && <div className="px-4 pb-4 space-y-2">{step.trouble.map((t, i) => <div key={i} className="bg-white rounded-xl p-3 text-sm border border-amber-100"><b className="text-amber-900">😵 {t.symptom}</b><p className="text-slate-700 mt-1">👉 {t.fix}</p></div>)}</div>}
+                {showTrouble && <div className="px-4 pb-4 space-y-2">{step.trouble.map((t, i) => <div key={i} className="bg-white rounded-xl p-3 text-sm border border-amber-100"><b className="text-amber-900">{clean(t.symptom)}</b><p className="text-slate-700 mt-1">{clean(t.fix)}</p></div>)}</div>}
               </div>
             ) : null}
           </div>
@@ -132,22 +166,22 @@ function Runner({ tut }) {
                 </div>
               )}
               {step.check?.type === 'checklist' && (
-                <div className="mt-3 space-y-2">{step.check.items.map((it, i) => <label key={i} className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm font-semibold cursor-pointer transition ${checks[i] ? 'bg-lime-50 border-lime-300' : 'bg-white border-slate-200'}`}><input type="checkbox" className="w-4 h-4 accent-lime-600" checked={!!checks[i]} onChange={(e) => setChecks({ ...checks, [i]: e.target.checked })} />{it}</label>)}</div>
+                <div className="mt-3 space-y-2">{step.check.items.map((it, i) => <label key={i} className={`flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-sm font-semibold cursor-pointer transition ${checks[i] ? 'bg-lime-50 border-lime-300' : 'bg-white border-slate-200'}`}><input type="checkbox" className="w-4 h-4 accent-lime-600" checked={!!checks[i]} onChange={(e) => setChecks({ ...checks, [i]: e.target.checked })} />{clean(it)}</label>)}</div>
               )}
               {step.check?.type === 'confirm' && (
-                <label className={`mt-3 flex items-center gap-3 rounded-xl border px-3.5 py-3 text-sm font-bold cursor-pointer ${checks.confirm ? 'bg-lime-50 border-lime-300' : 'bg-white border-slate-200'}`}><input type="checkbox" className="w-4 h-4 accent-lime-600" checked={!!checks.confirm} onChange={(e) => setChecks({ confirm: e.target.checked })} />{step.check.label}</label>
+                <label className={`mt-3 flex items-center gap-3 rounded-xl border px-3.5 py-3 text-sm font-bold cursor-pointer ${checks.confirm ? 'bg-lime-50 border-lime-300' : 'bg-white border-slate-200'}`}><input type="checkbox" className="w-4 h-4 accent-lime-600" checked={!!checks.confirm} onChange={(e) => setChecks({ confirm: e.target.checked })} />{clean(step.check.label)}</label>
               )}
               {state.done?.[idx] && <p className="mt-3 text-xs font-bold text-lime-700 flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> 이미 통과한 단계예요</p>}
               <button onClick={complete} disabled={!passed} className="btn btn-primary w-full mt-4">{idx === tut.steps.length - 1 ? '튜토리얼 완료!' : '다음 단계'} <ChevronRight className="w-4 h-4" /></button>
             </div>
-            <div className="card-flat p-4 text-xs text-slate-500 leading-relaxed"><b className="text-slate-700">교사 팀 티칭 팁</b> · 모둠에서 이 화면을 함께 보며 "체크포인트 통과 → 다음 단계"를 학생이 직접 누르게 하면, 연결 과정 자체가 하나의 학습 활동이 됩니다.</div>
+            <div className="card-flat p-4 text-xs text-slate-500 leading-relaxed"><b className="text-slate-700">모둠 수업이라면</b> 모둠에서 이 화면을 함께 보며 "체크포인트 통과 → 다음 단계"를 학생이 직접 누르게 하면, 연결 과정 자체가 하나의 학습 활동이 됩니다.</div>
           </div>
         </div>
       )}
       {tut.tips && (
-        <section className="card p-6 md:p-7 border-amber-200 bg-gradient-to-br from-amber-50 to-white">
-          <h3 className="text-lg font-black">{tut.tips.title}</h3>
-          <ul className="mt-3 grid md:grid-cols-2 gap-x-6 gap-y-2">{tut.tips.items.map((t, i) => <li key={i} className="text-sm leading-relaxed text-slate-700 flex gap-2"><span className="text-amber-500 font-black shrink-0">✓</span><span><Rich text={t} /></span></li>)}</ul>
+        <section className="card p-6 md:p-7">
+          <h3 className="text-lg font-black">{clean(tut.tips.title)}</h3>
+          <ul className="mt-3 grid md:grid-cols-2 gap-x-6 gap-y-2">{tut.tips.items.map((t, i) => <li key={i} className="text-sm leading-relaxed text-slate-700 flex gap-2"><span className="text-amber-500 font-black shrink-0">✓</span><span><Rich text={clean(t)} /></span></li>)}</ul>
         </section>
       )}
     </div>

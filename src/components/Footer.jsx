@@ -1,3 +1,4 @@
+import BrandMark from './BrandMark.jsx';
 import React, { useEffect, useState } from 'react';
 import { X, Bot } from 'lucide-react';
 
@@ -128,7 +129,7 @@ export default function Footer() {
     <footer className="mt-16 bg-[#0b1220] text-slate-300">
       <div className="max-w-7xl mx-auto px-4 py-12 flex flex-col items-center text-center">
         <div className="inline-flex items-center gap-2.5" translate="no">
-          <span className="bg-gradient-to-tr from-[#76b900] to-[#22c55e] p-1.5 rounded-lg"><Bot className="w-4 h-4 text-white" /></span>
+          <BrandMark size={28} />
           <span className="font-black tracking-tight text-white">피지컬 AI <span className="text-lime-300">코드 커넥트</span></span>
         </div>
         <p className="mt-2 text-sm font-bold text-slate-400">{ORG}</p>

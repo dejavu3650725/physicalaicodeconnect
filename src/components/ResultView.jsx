@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import KitIcon, { KitTile, LevelBars } from './KitIcon.jsx';
-import { Layers, Code2, ListOrdered, Settings2, Sparkles, Lightbulb, Send, CheckCircle2, AlertTriangle, Wand2, Globe2, ArrowRightLeft, Printer, RefreshCw, ShieldCheck, Maximize2, Minimize2, Play, ChevronLeft, ChevronRight, PartyPopper } from 'lucide-react';
+import { Layers, Code2, ListOrdered, Settings2, MessageSquareText, Lightbulb, Send, CheckCircle2, AlertTriangle, Globe2, ArrowRightLeft, Printer, RefreshCw, ShieldCheck, Maximize2, Minimize2, Play, ChevronLeft, ChevronRight, PartyPopper } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
 import FollowPlayer, { CatLegend } from './FollowPlayer.jsx';
 import CodePanel from './CodePanel.jsx';
@@ -42,7 +42,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
   const barRef = useRef(null);
   const SECTIONS = [
     { key: 'block', label: '블록', icon: Layers },
-    { key: 'explain', label: '해설', icon: Sparkles },
+    { key: 'explain', label: '해설', icon: MessageSquareText },
     { key: 'plan', label: '수업안', icon: Route },
     ...(onFeedback ? [{ key: 'idea', label: '아이디어', icon: Send }] : []),
   ];
@@ -118,7 +118,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
         </div>
         {result.edgeCase && (
           <div className="relative mt-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm">
-            <Wand2 className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <Route className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <div><b className="text-amber-800">하드웨어 한계 돌파!</b> <span className="text-amber-900">"{result.edgeCase.wish}" → {result.edgeCase.workaround}</span></div>
           </div>
         )}
@@ -177,7 +177,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
           {isDrone && (
             <div className={`mb-3 rounded-2xl border p-3 text-sm no-print ${ground ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
               <div className="flex flex-wrap items-center gap-2">
-                <button onClick={() => setGround(!ground)} className="chip" style={ground ? { background: '#059669', color: '#fff', borderColor: 'transparent' } : { background: '#fff' }}>🛬 {ground ? '지상 테스트 버전 보는 중' : '지상 테스트 버전 보기'}</button>
+                <button onClick={() => setGround(!ground)} className="chip" style={ground ? { background: '#059669', color: '#fff', borderColor: 'transparent' } : { background: '#fff' }}>{ground ? '지상 테스트 버전 보는 중' : '지상 테스트 버전 보기'}</button>
                 <span className="text-xs text-slate-600">{ground ? `비행 블록 ${groundData.replaced}개를 LED·부저 신호로 바꿨어요. 드론을 바닥에 둔 채 실행해 논리를 먼저 확인하세요(배터리 5분 아끼기).` : '비행 전에 바닥에서 LED·소리로 논리를 확인하는 버전. 배터리(5~6분)를 아끼고 안전해요.'}</span>
               </div>
               {ground && <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-600">{GROUND_LEGEND.map(([a, b]) => <span key={a}><b className="text-slate-800">{a}</b> → {b}</span>)}</div>}
@@ -201,8 +201,8 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
 
         {/* 우측: 해설·변수 */}
         <div id="sec-explain" className={`lg:col-span-2 space-y-5 scroll-mt-36 ${off('explain')}`}>
-          <div className="card p-5 md:p-6 bg-gradient-to-br from-[#f3fbe6] to-white border-lime-200">
-            <h3 className="font-extrabold text-lime-900 flex items-center gap-2 mb-2"><Sparkles className="w-5 h-5 text-lime-600" /> 선생님의 사고력 쏙쏙 해설</h3>
+          <div className="card p-5 md:p-6 bg-[#f6fbea] border-lime-200">
+            <h3 className="font-extrabold text-lime-900 flex items-center gap-2 mb-2"><MessageSquareText className="w-5 h-5 text-lime-600" /> 선생님의 사고력 쏙쏙 해설</h3>
             <p key={level} className="text-[15px] leading-relaxed text-lime-950 fade-up"><Rich text={lv.explanation} /></p>
             {lv.ctConcepts?.length ? <div className="mt-3 flex flex-wrap gap-1.5">{lv.ctConcepts.map((c, i) => <span key={i} className="chip bg-white border-lime-300 text-lime-800">CT · {c}</span>)}</div> : null}
             {lv.tryThis ? <div className="mt-4 flex gap-2 items-start text-sm bg-white/80 rounded-xl p-3 border border-lime-200"><Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" /><span><b>도전!</b> {lv.tryThis}</span></div> : null}
@@ -239,18 +239,18 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
             <div className="flex justify-end"><button onClick={askFeedback} disabled={busyFeedback || !userIdea.trim()} className="btn btn-dark">{busyFeedback ? <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> 쌤이 읽어보는 중…</> : <><Send className="w-4 h-4" /> 선생님에게 피드백 받기</>}</button></div>
             {fb && (
               <div className="rounded-3xl border-2 border-emerald-200 bg-emerald-50 p-5 space-y-4 pop">
-                <h4 className="font-extrabold text-emerald-800 flex items-center gap-2 text-lg"><CheckCircle2 className="w-6 h-6 text-emerald-600" /> 선생님의 특급 피드백 도착! 💌</h4>
+                <h4 className="font-extrabold text-emerald-800 flex items-center gap-2 text-lg"><CheckCircle2 className="w-6 h-6 text-emerald-600" /> 선생님 피드백</h4>
                 <div className="grid md:grid-cols-2 gap-3">
-                  <div className="bg-white rounded-2xl p-4 border border-emerald-100"><span className="chip bg-emerald-100 border-emerald-200 text-emerald-800 mb-2">폭풍 칭찬해요 👍</span><p className="text-slate-700 leading-relaxed text-sm">{fb.strengths}</p></div>
-                  <div className="bg-white rounded-2xl p-4 border border-amber-100"><span className="chip bg-amber-100 border-amber-200 text-amber-800 mb-2">이렇게 해볼까요?</span><p className="text-slate-700 leading-relaxed text-sm">{fb.improvements}</p></div>
+                  <div className="bg-white rounded-2xl p-4 border border-emerald-100"><span className="chip bg-emerald-100 border-emerald-200 text-emerald-800 mb-2">잘한 점</span><p className="text-slate-700 leading-relaxed text-sm">{fb.strengths}</p></div>
+                  <div className="bg-white rounded-2xl p-4 border border-amber-100"><span className="chip bg-amber-100 border-amber-200 text-amber-800 mb-2">더 해 볼 것</span><p className="text-slate-700 leading-relaxed text-sm">{fb.improvements}</p></div>
                 </div>
                 {fb.edgeCase ? <div className="text-sm bg-amber-50 border border-amber-200 rounded-xl p-3"><b>우회 아이디어</b> · {fb.edgeCase.workaround}</div> : null}
                 {fb.changes?.length ? <ul className="text-sm text-emerald-900 list-disc pl-5 space-y-1">{fb.changes.map((c, i) => <li key={i}>{c}</li>)}</ul> : null}
                 <div className="bg-white rounded-3xl border border-slate-200 p-5 space-y-4">
                   <div className="flex items-center justify-between flex-wrap gap-3">
-                    <h4 className="font-extrabold text-slate-800 flex items-center gap-2"><Sparkles className="w-5 h-5 text-amber-400" /> 아이디어가 더해진 알고리즘 🚀</h4>
+                    <h4 className="font-extrabold text-slate-800 flex items-center gap-2">아이디어를 더한 알고리즘</h4>
                     <div className="flex gap-2 items-center">
-                      <div className="seg"><button className={fbView === 'block' ? 'on' : ''} onClick={() => setFbView('block')}>블록</button><button className={fbView === 'code' ? 'on' : ''} onClick={() => setFbView('code')}>💻 코드</button></div>
+                      <div className="seg"><button className={fbView === 'block' ? 'on' : ''} onClick={() => setFbView('block')}>블록</button><button className={fbView === 'code' ? 'on' : ''} onClick={() => setFbView('code')}>코드</button></div>
                       {onApplyFeedback && <button className="btn btn-primary !py-2 !px-3 text-xs" onClick={() => { onApplyFeedback(level, fb.blocks); setFb(null); setUserIdea(''); }}>이 버전을 {LEVELS.find((l) => l.key === level)?.name} 단계에 적용</button>}
                     </div>
                   </div>

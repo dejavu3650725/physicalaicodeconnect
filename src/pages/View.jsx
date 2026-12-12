@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Cpu, Sparkles, AlertTriangle, Share2 } from 'lucide-react';
+import { Cpu, AlertTriangle, Share2 } from 'lucide-react';
 import { decodeShare } from '../lib/share.js';
 import { getDesign, isFirebaseEnabled } from '../lib/firebase.js';
 import { normalizeTree } from '../blocks/engine.js';
@@ -49,7 +49,7 @@ export default function View({ route }) {
           <p className="text-sm text-slate-300 mt-1">아이디어: “{r.idea}” · {hw.name} · 가입 없이 아래 결과를 그대로 보고, 인쇄해 쓸 수 있어요.</p>
         </div>
         <div className="relative flex flex-wrap gap-2 shrink-0">
-          <a href={href('/connect', { hw: r.hwId, idea: r.idea })} className="btn btn-primary !py-3"><Sparkles className="w-5 h-5" /> 이 아이디어로 나도 설계</a>
+          <a href={href('/connect', { hw: r.hwId, idea: r.idea })} className="btn btn-primary !py-3"><Cpu className="w-5 h-5" /> 이 아이디어로 나도 설계</a>
           <a href={href('/connect')} className="btn btn-glass !py-3"><Cpu className="w-5 h-5" /> 새 아이디어로 시작</a>
         </div>
       </div>

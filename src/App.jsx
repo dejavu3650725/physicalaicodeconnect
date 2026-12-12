@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Bot, Home as HomeIcon, Cpu, Plug, Compass, Menu, X, FolderOpen, LogIn, LogOut, BookOpen } from 'lucide-react';
 import { useRoute, href } from './lib/router.js';
+import BrandMark from './components/BrandMark.jsx';
 import Home from './pages/Home.jsx';
 // 첫 화면 외의 페이지는 필요할 때 불러온다(첫 화면 속도)
 const CodeConnect = lazy(() => import('./pages/CodeConnect.jsx'));
@@ -38,7 +39,7 @@ export default function App() {
   else if (route.segs.length === 0) page = <Home route={route} />;
   else page = (
     <div className="card p-10 text-center space-y-4 max-w-xl mx-auto">
-      <p className="text-5xl">🧭</p>
+      
       <h1 className="text-2xl font-black">없는 페이지예요</h1>
       <p className="text-slate-600">주소가 바뀌었거나 잘못 입력됐을 수 있어요.</p>
       <div className="flex flex-wrap justify-center gap-3"><a href={href('/')} className="btn btn-ghost">첫 화면으로</a><a href={href('/connect')} className="btn btn-primary">코드 커넥트 시작</a></div>
@@ -57,7 +58,7 @@ export default function App() {
       <nav className="topbar sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
           <a href="#/" className="flex items-center gap-2.5 shrink-0" translate="no">
-            <span className="bg-gradient-to-tr from-[#76b900] to-[#22c55e] p-2 rounded-xl shadow-lg shadow-lime-500/30"><Bot className="w-5 h-5 text-white" /></span>
+            <BrandMark size={36} />
             <span className="font-black tracking-tight text-lg leading-none whitespace-nowrap text-white">피지컬 AI <span className="text-lime-300">코드 커넥트</span></span>
           </a>
           <div className="hidden lg:flex items-center gap-1 ml-6">
