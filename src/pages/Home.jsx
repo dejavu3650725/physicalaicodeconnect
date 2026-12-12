@@ -34,6 +34,51 @@ const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-m
  * 사이트 이름이 '피지컬 AI' 이므로, 인공지능 블록이 든 단계(심화)를 보여 주고 그 블록을 돋보이게 한다.
  * 한 교구가 끝나면 다음 교구로 넘어간다. 교구를 직접 고르면 그 교구에서 멈춘다. 움직임을 줄인 기기에서는 완성된 모습만.
  */
+/** 교구마다: 무엇을 알아차리고(인공지능·센서) → 교구가 무엇을 하는지 */
+const ACT = {
+  hamster: { sense: 'hand', seen: '편 손 인식', does: '멈추고 빨간 불' },
+  tory: { sense: 'hand', seen: '편 손 인식', does: '이륙해서 떠 있기' },
+  spike: { sense: 'object', seen: '분류 완료', does: '수거함으로 옮기기' },
+  microbit: { sense: 'shake', seen: '흔들림 감지', does: '걸음 수 올리기' },
+};
+
+/** 인공지능·센서가 알아차리는 장면 — 직접 그린 그림 */
+function SenseArt({ kind }) {
+  if (kind === 'hand') {
+    return (
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M22 34V17a3 3 0 016 0v13M28 28V12a3 3 0 016 0v16M34 29V15a3 3 0 016 0v17M40 33v-9a3 3 0 016 0v15c0 9-6 15-14 15s-12-4-16-12l-3-6a3 3 0 015-3l4 5" />
+        </g>
+      </svg>
+    );
+  }
+  if (kind === 'object') {
+    return (
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="M25 10h14v7l4 7v26a4 4 0 01-4 4H25a4 4 0 01-4-4V24l4-7z" /><path d="M21 31h22M21 43h22" /></g>
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><rect x="22" y="20" width="20" height="24" rx="5" /><path d="M12 24c-3 5-3 11 0 16M52 24c3 5 3 11 0 16M6 20c-4 8-4 16 0 24M58 20c4 8 4 16 0 24" /></g>
+    </svg>
+  );
+}
+
+/** 블록이 다 붙으면: 알아차림 → 신호 → 교구가 움직인다 ('피지컬 AI' 한 장면) */
+function PhysicalStrip({ hw, on }) {
+  const act = ACT[hw.id] || ACT.hamster;
+  return (
+    <div className={`phys ${on ? 'on' : ''} phys-${hw.id}`} style={{ '--kit': hw.color }} aria-hidden="true">
+      <div className="phys-sense"><span className="phys-frame"><SenseArt kind={act.sense} /><i /></span><em>{act.seen}</em></div>
+      <div className="phys-wire"><i /><i /><i /></div>
+      <div className="phys-kit"><span className="phys-body"><KitIcon id={hw.id} size={58} color={hw.color} live={on} className="text-white" /></span><em>{act.does}</em></div>
+    </div>
+  );
+}
+
 function LiveDemo({ hwId, auto, onDone, onFollow }) {
   const hw = HARDWARE_MAP[hwId]; const sample = SAMPLES[hwId];
   const { blocks, ai, key: lvKey } = demoLevel(sample); const n = countBlocks(blocks); const wait = Math.min(n, 9);
@@ -50,7 +95,7 @@ function LiveDemo({ hwId, auto, onDone, onFollow }) {
         clearInterval(t);
         timers.push(setTimeout(() => setPhase('build'), 420));
         timers.push(setTimeout(() => setPhase('done'), 420 + 260 + wait * 170 + 300));
-        if (auto) timers.push(setTimeout(() => onDone?.(), 420 + 260 + wait * 170 + 5200));
+        if (auto) timers.push(setTimeout(() => onDone?.(), 420 + 260 + wait * 170 + 7600));
       }
     }, 62);
     return () => { clearInterval(t); timers.forEach(clearTimeout); };
@@ -66,7 +111,8 @@ function LiveDemo({ hwId, auto, onDone, onFollow }) {
         <div className="demo-kit"><KitTile hw={hw} size={38} /><span><b>{hw.name}</b><em>{hw.tool} 블록{lvKey === 'advanced' ? ' · 심화' : ''}</em></span>{ai > 0 && <span className={`demo-ai ${phase !== 'type' ? 'on' : ''}`}><Sparkles className="w-3.5 h-3.5" /> 인공지능 블록 {ai}개</span>}</div>
         {phase === 'type'
           ? <div className="demo-wait" aria-hidden="true">{[0, 1, 2, 3].map((k) => <i key={k} style={{ width: `${46 + ((k * 37) % 40)}%` }} />)}</div>
-          : <div className="demo-canvas" key={hwId}><BlockCanvas platformKey={sample.platformKey} blocks={blocks} compact showCategory animate={false} /></div>}
+          : <div className={`demo-canvas ${phase === 'done' ? 'run' : ''}`} key={hwId}><BlockCanvas platformKey={sample.platformKey} blocks={blocks} compact showCategory animate={false} /><i className="demo-scan" /></div>}
+        <PhysicalStrip hw={hw} on={phase === 'done'} />
         <p className={`demo-ok ${phase === 'done' ? 'on' : ''}`}><Check className="w-4 h-4" strokeWidth={3} /> {hw.tool}에 실제로 있는 블록 {n}개{ai > 0 ? ` · 인공지능 블록 ${ai}개 포함` : ' · 코드는 블록에서 자동 변환'}</p>
       </div>
       <button type="button" className="demo-follow" onClick={() => onFollow?.({ sample, blocks, lvKey })}><Play className="w-4 h-4" /> 이 예시, 한 블록씩 따라 조립해 보기</button>
@@ -80,6 +126,14 @@ export default function Home() {
   const [idea, setIdea] = useState('');
   const [follow, setFollow] = useState(null); // 첫 화면에서 바로 여는 따라 조립 (예시 설계 — AI 호출 없음)
   const hw = HARDWARE_MAP[hwId];
+  // 아래 구역은 화면에 들어올 때 차례로 올라온다
+  useEffect(() => {
+    const els = [...document.querySelectorAll('.rise')];
+    if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('in')); return undefined; }
+    const io = new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
   const next = () => setHwId((cur) => HARDWARE[(HARDWARE.findIndex((h) => h.id === cur) + 1) % HARDWARE.length].id);
   const go = (e) => { e.preventDefault(); window.location.hash = href('/connect', { hw: hwId, idea: idea.trim(), go: idea.trim() ? 1 : '' }).slice(1); };
   return (
@@ -89,7 +143,7 @@ export default function Home() {
         <div className="relative grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,.92fr)] gap-10 lg:gap-12 items-center">
           <div className="fade-up min-w-0">
             <p className="text-[12.5px] font-bold text-slate-400 [word-break:keep-all]">서울특별시교육청 AI피지컬컴퓨팅융합교육연구회 · 학교자율시간 프로그램</p>
-            <h1 className="mt-4 text-[2rem] sm:text-[3.2rem] xl:text-[3.5rem] font-black leading-[1.1] tracking-tight">학생의 말 한 줄이<br /><span className="whitespace-nowrap"><span className="text-lime-300">진짜 교구 블록</span>이 됩니다</span></h1>
+            <h1 className="hero-h mt-4 text-[2rem] sm:text-[3.2rem] xl:text-[3.5rem] font-black leading-[1.1] tracking-tight"><span className="hl"><span>학생의 말 한 줄이</span></span><span className="hl"><span className="whitespace-nowrap" style={{ animationDelay: '.14s' }}><span className="text-lime-300">진짜 교구 블록</span>이 됩니다</span></span></h1>
             <p className="mt-5 text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl [word-break:keep-all]">피지컬 AI 코드 커넥트는 교구에 실제로 있는 블록과 인공지능 블록만으로 기초·기본·심화 조립도를 만들고, 코드와 4단계 수업 흐름까지 함께 설계합니다.</p>
             <form onSubmit={go} className="hero-form mt-8">
               <div className="hero-kits" role="radiogroup" aria-label="교구 고르기">
@@ -124,7 +178,7 @@ export default function Home() {
         <div className="max-w-2xl"><h2 className="text-3xl md:text-5xl font-black tracking-tight mt-2">어떤 교구로 수업하나요?</h2><p className="text-slate-500 mt-3 text-lg">교구를 고르면 그 교구에 실제로 있는 블록·센서·출력만 사용해 설계합니다. 없는 기능은 창의적으로 우회합니다.</p></div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-10">
           {HARDWARE.map((h, i) => (
-            <a key={h.id} href={href('/connect', { hw: h.id })} className="hw-card tilt fade-up block group" style={{ animationDelay: `${i * 80}ms` }}>
+            <a key={h.id} href={href('/connect', { hw: h.id })} className="hw-card tilt rise block group" style={{ '--i': i }}>
               <div className="hw-top flex items-end justify-between p-5" style={{ '--kit': h.color }}>
                 <KitIcon id={h.id} size={76} color={h.color} className="hw-art text-white" />
                 <span className="chip bg-white/10 border-white/15 text-white relative z-10">{h.tool}</span>
@@ -147,7 +201,7 @@ export default function Home() {
           { icon: ShieldCheck, title: '코드는 블록에서 자동 생성', body: 'AI가 코드를 “쓰지” 않습니다. 조립도에서 엔트리 파이썬 · roboid · MakeCode JS/Python · SPIKE Python을 결정적으로 변환해 존재하지 않는 명령이 끼어들 수 없습니다.', color: '#00b6b1' },
           { icon: Wand2, title: '하드웨어 한계 돌파', body: '“하늘을 나는 햄스터”처럼 교구 한계를 넘는 상상도 거부하지 않고, 실제 센서·출력으로 표현하는 대안을 제시해 학생의 동기를 지켜줍니다.', color: '#f59e0b' },
         ].map((f, i) => { const I = f.icon; return (
-          <div key={f.title} className="card p-8 tilt fade-up" style={{ animationDelay: `${i * 80}ms` }}><div className="w-12 h-12 rounded-2xl grid place-items-center bg-[#0b1220] text-lime-300"><I className="w-6 h-6" /></div><h3 className="font-black text-xl mt-5">{f.title}</h3><p className="text-[15px] text-slate-600 leading-relaxed mt-2">{f.body}</p></div>
+          <div key={f.title} className="card p-8 tilt rise" style={{ '--i': i }}><div className="w-12 h-12 rounded-2xl grid place-items-center bg-[#0b1220] text-lime-300"><I className="w-6 h-6" /></div><h3 className="font-black text-xl mt-5">{f.title}</h3><p className="text-[15px] text-slate-600 leading-relaxed mt-2">{f.body}</p></div>
         ); })}
       </section>
 
@@ -162,7 +216,7 @@ export default function Home() {
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
             {STAGES.map((s, i) => (
-              <div key={s.key} className="glass-dark rounded-3xl p-5 fade-up" style={{ animationDelay: `${i * 100}ms` }}>
+              <div key={s.key} className="glass-dark rounded-3xl p-5 rise" style={{ animationDelay: `${i * 100}ms` }}>
                 <div className="flex items-center gap-3"><span className="step-num">{i + 1}</span><div><div className="font-black">{s.name}</div><div className="text-[11px] text-lime-300 font-bold">{s.en}</div></div></div>
                 <p className="text-sm text-slate-300 mt-3 leading-relaxed">{s.desc}</p>
               </div>
@@ -179,7 +233,7 @@ export default function Home() {
         <div className="max-w-2xl"><h2 className="text-3xl md:text-5xl font-black tracking-tight mt-2">수업은 이렇게 흘러가요</h2></div>
         <div className="grid md:grid-cols-4 gap-5 mt-10">
           {[[Plug, '교구 연결 튜토리얼', '게임처럼 체크포인트를 넘으며 5분 안에 연결. 현장 문제 해결법 포함.'], [Sparkles, '아이디어 → 블록 조립도', '학생 말 한 줄이 기초·기본·심화 3단계 실제 블록 조립도로.'], [Cpu, '따라 조립 & 텍스트 코드', '큰 화면에 띄워 한 블록씩 같이 붙이고, 블록에서 자동 변환된 코드까지. 인쇄해 활동지로.'], [ClipboardCheck, '수업 흐름 · 평가 · 피드백', '4단계 차시 계획과 평가 관점, 아이디어를 더하면 블록이 즉시 업데이트.']].map(([I, t, d], i) => (
-            <div key={t} className="card p-7 fade-up" style={{ animationDelay: `${i * 80}ms` }}><div className="flex items-center gap-3"><span className="step-num">{i + 1}</span><I className="w-5 h-5 text-slate-500" /></div><h3 className="font-black text-lg mt-4">{t}</h3><p className="text-sm text-slate-600 mt-2 leading-relaxed">{d}</p></div>
+            <div key={t} className="card p-7 rise" style={{ '--i': i }}><div className="flex items-center gap-3"><span className="step-num">{i + 1}</span><I className="w-5 h-5 text-slate-500" /></div><h3 className="font-black text-lg mt-4">{t}</h3><p className="text-sm text-slate-600 mt-2 leading-relaxed">{d}</p></div>
           ))}
         </div>
       </section>

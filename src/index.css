@@ -344,3 +344,62 @@
 .demo-follow { margin-top: 12px; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 16px; font-size: 14.5px; font-weight: 900; color: #0b1220; background: #fff; transition: transform .2s cubic-bezier(.2, 1.35, .4, 1), background .2s; }
 .demo-follow:hover { transform: translateY(-2px); background: #ecfccb; } .demo-follow:focus-visible { outline: 3px solid #a3e635; outline-offset: 2px; }
 .fp:fullscreen { width: 100vw; height: 100vh; }
+
+/* ══ 첫 화면 — 말 한 줄 → 인공지능 블록 → 교구가 움직인다 ══ */
+.hero-h .hl { display: block; overflow: hidden; padding-bottom: .08em; }
+.hero-h .hl > span { display: inline-block; animation: hl-up .9s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes hl-up { from { transform: translateY(105%); } }
+.demo-canvas, .demo-wait { height: 252px; position: relative; }
+/* 실행 — 빛이 위에서 아래로 블록을 훑는다 */
+.demo-scan { position: absolute; left: 0; right: 0; top: 0; height: 46px; pointer-events: none; opacity: 0; background: linear-gradient(to bottom, transparent, rgba(163, 230, 53, .28) 70%, rgba(190, 242, 100, .9) 98%, transparent); }
+.demo-canvas.run .demo-scan { animation: demo-scan 2.6s cubic-bezier(.4, 0, .6, 1) .15s infinite; }
+@keyframes demo-scan { 0% { opacity: 0; transform: translateY(-46px); } 12% { opacity: 1; } 62% { opacity: 1; transform: translateY(230px); } 70%, 100% { opacity: 0; transform: translateY(230px); } }
+
+.phys { margin-top: 10px; display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); opacity: .35; transition: opacity .5s, border-color .5s; }
+.phys.on { opacity: 1; border-color: rgba(163, 230, 53, .35); }
+.phys em { display: block; margin-top: 5px; font-style: normal; font-size: 11.5px; font-weight: 800; color: #94a3b8; text-align: center; white-space: nowrap; transition: color .4s; }
+.phys.on .phys-sense em { color: #a3e635; transition-delay: 1s; } .phys.on .phys-kit em { color: #fff; transition-delay: 1.9s; }
+.phys-frame { position: relative; display: grid; place-items: center; width: 64px; height: 58px; margin-inline: auto; color: #cbd5e1; border-radius: 8px; overflow: hidden;
+  background: linear-gradient(#a3e635, #a3e635) 0 0 / 12px 2px no-repeat, linear-gradient(#a3e635, #a3e635) 0 0 / 2px 12px no-repeat, linear-gradient(#a3e635, #a3e635) 100% 0 / 12px 2px no-repeat, linear-gradient(#a3e635, #a3e635) 100% 0 / 2px 12px no-repeat,
+    linear-gradient(#a3e635, #a3e635) 0 100% / 12px 2px no-repeat, linear-gradient(#a3e635, #a3e635) 0 100% / 2px 12px no-repeat, linear-gradient(#a3e635, #a3e635) 100% 100% / 12px 2px no-repeat, linear-gradient(#a3e635, #a3e635) 100% 100% / 2px 12px no-repeat, rgba(0, 0, 0, .25); }
+.phys-frame svg { width: 44px; height: 44px; }
+.phys-frame i { position: absolute; left: 4px; right: 4px; top: 0; height: 2px; background: #a3e635; box-shadow: 0 0 10px 2px rgba(163, 230, 53, .7); opacity: 0; }
+.phys.on .phys-frame { animation: phys-lock .5s cubic-bezier(.2, 1.4, .4, 1) .9s both; color: #fff; }
+.phys.on .phys-frame i { animation: phys-scan 1.8s ease-in-out infinite; }
+@keyframes phys-scan { 0% { opacity: 0; transform: translateY(2px); } 15%, 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(54px); } }
+@keyframes phys-lock { from { transform: scale(1.18); } }
+.phys-wire { position: relative; height: 2px; background: rgba(255, 255, 255, .14); border-radius: 2px; align-self: center; margin-bottom: 18px; }
+.phys-wire i { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: #a3e635; box-shadow: 0 0 10px 2px rgba(163, 230, 53, .8); opacity: 0; }
+.phys.on .phys-wire i { animation: phys-pulse 1.5s linear infinite; animation-delay: 1.2s; }
+.phys.on .phys-wire i:nth-child(2) { animation-delay: 1.7s; } .phys.on .phys-wire i:nth-child(3) { animation-delay: 2.2s; }
+@keyframes phys-pulse { 0% { left: 0; opacity: 0; } 12%, 88% { opacity: 1; } 100% { left: calc(100% - 8px); opacity: 0; } }
+.phys-body { display: grid; place-items: center; width: 96px; height: 58px; margin-inline: auto; }
+/* 교구의 움직임 */
+.kit-live .ki-led { animation: ki-blink 1s steps(2, jump-none) infinite; animation-delay: calc(var(--d, 0) * .09s); }
+@keyframes ki-blink { 50% { opacity: .25; } }
+.kit-live .ki-rotor { animation: ki-spin .16s linear infinite; }
+@keyframes ki-spin { to { transform: rotate(360deg); } }
+.kit-live .ki-wheel { animation: ki-roll .3s linear infinite; }
+@keyframes ki-roll { 50% { opacity: .95; } }
+.phys.on.phys-hamster .phys-body svg { animation: act-drive 3.2s cubic-bezier(.45, 0, .2, 1) 1.9s infinite; }
+@keyframes act-drive { 0% { transform: translateX(-20px) rotate(90deg); } 45%, 70% { transform: translateX(18px) rotate(90deg); } 100% { transform: translateX(-20px) rotate(90deg); } }
+.phys-hamster .phys-body svg { transform: translateX(-20px) rotate(90deg); }
+.phys.on.phys-tory .phys-body svg { animation: act-fly 3s cubic-bezier(.45, 0, .2, 1) 1.9s infinite both; }
+@keyframes act-fly { 0% { transform: translateY(12px) scale(.82); } 30%, 80% { transform: translateY(-5px) scale(1); } 55% { transform: translateY(-9px) scale(1.03) rotate(3deg); } 100% { transform: translateY(12px) scale(.82); } }
+.phys-tory .phys-body svg { transform: translateY(12px) scale(.82); }
+.phys.on.phys-spike .phys-body svg { animation: act-carry 3s cubic-bezier(.45, 0, .2, 1) 1.9s infinite; }
+@keyframes act-carry { 0%, 100% { transform: translateX(-16px); } 50% { transform: translateX(16px) rotate(8deg); } }
+.phys.on.phys-microbit .phys-body svg { animation: act-shake 1.6s ease-in-out 1.9s infinite; }
+@keyframes act-shake { 0%, 60%, 100% { transform: none; } 10%, 30%, 50% { transform: translateX(-5px) rotate(-7deg); } 20%, 40% { transform: translateX(5px) rotate(7deg); } }
+/* 교구 카드 — 올리면 교구가 켜진다 */
+.hw-card:hover .hw-art .ki-led { animation: ki-blink 1s steps(2, jump-none) infinite; animation-delay: calc(var(--d, 0) * .09s); }
+.hw-card:hover .hw-art .ki-rotor { animation: ki-spin .16s linear infinite; }
+/* 아래 구역 — 들어올 때 차례로 */
+.rise { opacity: 0; }
+.rise.in { opacity: 1; animation: rise-in .8s cubic-bezier(.16, 1, .3, 1) backwards; animation-delay: calc(var(--i, 0) * .09s); }
+@keyframes rise-in { from { opacity: 0; transform: translateY(30px); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-h .hl > span, .demo-scan, .phys-frame, .phys-frame i, .phys-wire i, .kit-live .ki-led, .kit-live .ki-rotor, .kit-live .ki-wheel, .phys .phys-body svg, .hw-card:hover .hw-art .ki-led, .hw-card:hover .hw-art .ki-rotor { animation: none !important; }
+  .rise, .rise.in { opacity: 1; animation: none; }
+}
+@media print { .rise, .rise.in { opacity: 1; animation: none; } }
