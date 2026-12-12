@@ -41,6 +41,8 @@ function Block({ platformKey, node, showCategory, isLast, delay = 0 }) {
   const catLabel = PLATFORMS[platformKey].colors[def.cat]?.label;
   const content = <Caption platformKey={platformKey} def={def} node={node} />;
   const tag = showCategory && catLabel ? <span className="bk-tag">{catLabel}</span> : null;
+  const now = node._now ? ' bk-now' : ''; // 따라 조립에서 방금 붙인 블록
+  const chak = node._now ? <span className="bk-chak" aria-hidden="true">착!</span> : null;
 
   if (def.shape === 'value') return <span className="bk-value" style={style}>{content}</span>;
   if (def.shape === 'boolean') return <span className="bk-bool" style={style}>{content}</span>;
@@ -48,7 +50,7 @@ function Block({ platformKey, node, showCategory, isLast, delay = 0 }) {
   if (def.shape === 'hat') {
     return (
       <div className="bk-c" style={style}>
-        <div className="bk-block bk-hat" style={style}>{tag}{content}</div>
+        <div className={`bk-block bk-hat${now}`} style={style}>{tag}{content}{chak}</div>
         <Arm platformKey={platformKey} blocks={node.children} showCategory={showCategory} hat />
       </div>
     );
@@ -56,7 +58,7 @@ function Block({ platformKey, node, showCategory, isLast, delay = 0 }) {
   if (def.shape === 'c' || def.shape === 'c_else') {
     return (
       <div className={`bk-c ${isLast ? 'bk-cap-end' : ''}`} style={style}>
-        <div className="bk-block" style={style}>{tag}{content}</div>
+        <div className={`bk-block${now}`} style={style}>{tag}{content}{chak}</div>
         <Arm platformKey={platformKey} blocks={node.children} showCategory={showCategory} />
         {def.shape === 'c_else' && (
           <>
@@ -68,7 +70,7 @@ function Block({ platformKey, node, showCategory, isLast, delay = 0 }) {
       </div>
     );
   }
-  return <div className={`bk-block ${isLast ? 'bk-cap-end' : ''}`} style={style} data-text>{tag}{content}</div>;
+  return <div className={`bk-block ${isLast ? 'bk-cap-end' : ''}${now}`} style={style} data-text>{tag}{content}{chak}</div>;
 }
 
 function Arm({ platformKey, blocks, showCategory, hat }) {

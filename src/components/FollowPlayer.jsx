@@ -1,0 +1,209 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X, ZoomIn } from 'lucide-react';
+import BlockCanvas from './BlockCanvas.jsx';
+import KitIcon from './KitIcon.jsx';
+import { blockCaption, getBlockDef, PLATFORMS } from '../blocks/engine.js';
+
+/**
+ * 따라 조립 — 교실 큰 화면에 띄워 놓고 한 블록씩 같이 붙이는 화면.
+ * 「스마트폰 습관 지킴이」 따라 붙이기 영상의 문법 그대로다:
+ *   왼쪽 블록 꾸러미(지금 꺼낼 꾸러미가 켜진다) · 가운데 작업 공간(블록이 하나씩 '착' 붙는다)
+ *   · 아래 한 줄 안내(어느 꾸러미에서 무엇을 꺼내 어디에 붙이는지) · 묶음이 끝나면 "여기까지 따라 해요"
+ *   · 끝나면 "오늘 내가 해낸 것".
+ * 블록은 그림이 아니라 설계 결과 그대로다. 화면을 누르거나 → · 스페이스로 다음 블록, ← 이전, Esc 닫기.
+ */
+
+const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } };
+const clean = (s) => { let t = String(s || '').replace(/▼/g, ''); for (let k = 0; k < 4; k += 1) t = t.replace(/\(([^()]*)\)/g, '$1'); return t.replace(/\s+/g, ' ').trim(); };
+const short = (s, n = 22) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+/** 조립도 → 붙이는 순서 (문장 블록만, 위에서 아래로) */
+export function followSteps(platformKey, blocks) {
+  const colors = PLATFORMS[platformKey]?.colors || {};
+  const out = [];
+  const walk = (list, depth, parent, branch) => {
+    (list || []).forEach((b, i) => {
+      const def = getBlockDef(platformKey, b.type);
+      const prev = i > 0 ? list[i - 1] : null;
+      out.push({
+        depth, text: clean(blockCaption(platformKey, b)), cat: colors[def?.cat]?.label || '', catKey: def?.cat || '', color: colors[def?.cat]?.fill || '#64748b',
+        shape: def?.shape || 'stack', node: b,
+        where: !parent ? 'top' : i === 0 ? (branch === 'else' ? 'else' : 'in') : 'under',
+        anchor: !parent ? '' : i === 0 ? clean(blockCaption(platformKey, parent)) : clean(blockCaption(platformKey, prev)),
+      });
+      if (b.children?.length) walk(b.children, depth + 1, b, 'in');
+      if (b.elseChildren?.length) walk(b.elseChildren, depth + 1, b, 'else');
+    });
+  };
+  walk(blocks, 0, null, '');
+  return out;
+}
+
+/** 처음 count 개만 남긴 조립도. 마지막에 붙인 블록에 _now 표시 */
+export function takeTree(blocks, count) {
+  const st = { i: 0 };
+  const walk = (list) => {
+    const out = [];
+    for (const b of list || []) {
+      if (st.i >= count) break;
+      st.i += 1;
+      const copy = { ...b, _now: st.i === count };
+      if (b.children) copy.children = walk(b.children);
+      if (b.elseChildren) copy.elseChildren = walk(b.elseChildren);
+      out.push(copy);
+    }
+    return out;
+  };
+  return walk(blocks);
+}
+
+/** 쉬어 가는 곳 — 안쪽 묶음(반복·조건)을 채우고 나오는 자리, '아니면' 칸으로 넘어가는 자리 */
+function restPoints(steps) {
+  const set = new Set();
+  steps.forEach((s, i) => { const next = steps[i + 1]; if (next && s.depth >= 2 && (next.depth < s.depth || next.where === 'else')) set.add(i + 1); });
+  return set;
+}
+
+const CT_LINE = {
+  순차: ['순서대로 명령했어요', '위에서 아래로 한 줄씩 실행돼요'],
+  반복: ['반복 구조를 만들었어요', '같은 일을 여러 번, 또는 계속 해요'],
+  조건: ['선택 구조를 만들었어요', '조건에 따라 다른 일을 해요'],
+  변수: ['변수에 값을 담았어요', '상자에 넣고 꺼내 썼어요'],
+  센서: ['센서 값을 읽었어요', '주변을 살피고 판단해요'],
+  인공지능: ['인공지능 블록을 썼어요', '인식한 결과로 움직여요'],
+};
+
+export default function FollowPlayer({ platformKey, blocks, title = '', levelName = '', goal = '', concepts = [], tryThis = '', hardware = null, onClose }) {
+  const steps = useMemo(() => followSteps(platformKey, blocks), [platformKey, blocks]);
+  const rests = useMemo(() => restPoints(steps), [steps]);
+  const n = steps.length;
+  const [at, setAt] = useState(0); // 붙인 블록 수. 0 = 시작 전, n = 다 붙임, n+1 = 해낸 것
+  const [auto, setAuto] = useState(false);
+  const [rest, setRest] = useState(false); // 자동 재생이 쉬어 가는 중
+  const [zoom, setZoom] = useState(1);
+  const stage = useRef(null);
+  const plat = PLATFORMS[platformKey];
+  const cats = useMemo(() => Object.entries(plat?.colors || {}).map(([key, c]) => ({ key, ...c })), [plat]);
+  const used = useMemo(() => new Set(steps.map((s) => s.catKey)), [steps]);
+  const cur = at >= 1 && at <= n ? steps[at - 1] : null;
+  const done = at > n;
+  const tree = useMemo(() => takeTree(blocks, Math.min(at, n)), [blocks, at, n]);
+  const drawer = useMemo(() => (cur ? [{ ...cur.node, children: undefined, elseChildren: undefined, _now: false }] : []), [cur]);
+
+  const next = useCallback(() => { setRest(false); setAt((v) => Math.min(n + 1, v + 1)); }, [n]);
+  const prev = useCallback(() => { setRest(false); setAuto(false); setAt((v) => Math.max(0, v - 1)); }, []);
+
+  // 자동 재생 — 묶음이 끝나는 자리에서 멈춰 기다린다
+  useEffect(() => {
+    if (!auto || rest || at > n) return undefined;
+    if (at >= 1 && rests.has(at)) { setRest(true); return undefined; }
+    if (at === n) { setAuto(false); return undefined; }
+    const t = setTimeout(() => setAt((v) => Math.min(n, v + 1)), at === 0 ? 700 : 2400);
+    return () => clearTimeout(t);
+  }, [auto, rest, at, n, rests]);
+
+  // 방금 붙인 블록이 화면 가운데로
+  useEffect(() => {
+    const el = stage.current?.querySelector('.bk-now');
+    if (el) el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center', inline: 'nearest' });
+    else if (stage.current) stage.current.scrollTop = 0;
+  }, [at, zoom]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') { onClose?.(); return; }
+      if (e.target instanceof HTMLElement && ['BUTTON', 'INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) && e.key === ' ') return;
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    };
+    window.addEventListener('keydown', onKey);
+    const old = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = old; };
+  }, [next, prev, onClose]);
+
+  const guide = !cur ? null
+    : cur.where === 'top' ? <>작업 공간에 꺼내 놓아요</>
+      : cur.where === 'in' ? <><b>「{short(cur.anchor)}」</b> 안에 넣어요</>
+        : cur.where === 'else' ? <><b>「{short(cur.anchor)}」</b>의 <b>아니면</b> 칸에 넣어요</>
+          : <><b>「{short(cur.anchor)}」</b> 아래에 붙여요</>;
+  const lines = (concepts || []).map((c) => CT_LINE[c] || [`${c}을(를) 써 봤어요`, '']).slice(0, 4);
+
+  // 카드 안에서 열려도 화면 전체를 덮도록 body 에 직접 붙인다 (조상에 transform 이 있으면 fixed 가 갇힌다)
+  return createPortal(
+    <div className="fp" role="dialog" aria-modal="true" aria-label="따라 조립" style={{ '--kit': hardware?.color || '#8ad000' }}>
+      {/* 왼쪽 — 블록 꾸러미 */}
+      <aside className="fp-side" aria-hidden={done}>
+        <p className="fp-side-h">블록 꾸러미</p>
+        <ul>
+          {cats.map((c) => (
+            <li key={c.key} className={`${cur?.catKey === c.key ? 'on' : ''} ${used.has(c.key) ? '' : 'off'}`} style={{ '--c': c.fill }}><i />{c.label}</li>
+          ))}
+        </ul>
+        <div className="fp-drawer">
+          <p>꺼낸 블록</p>
+          <div key={at} className="fp-drawer-in">{cur && <BlockCanvas platformKey={platformKey} blocks={drawer} compact showCategory={false} animate={false} />}</div>
+        </div>
+        <div className="fp-brand">{hardware && <KitIcon id={hardware.id} size={26} color={hardware.color} />}<span><b>{hardware?.name || plat?.tool}</b><em>{plat?.tool} · 따라 조립</em></span></div>
+      </aside>
+
+      {/* 가운데 — 작업 공간 */}
+      <section className="fp-main">
+        <header className="fp-top">
+          <span className="fp-title"><b>{levelName}</b>{title ? ` · ${title}` : ''}</span>
+          <span className="fp-tools">
+            <button type="button" onClick={() => setZoom((z) => (z >= 1.6 ? 1 : z + 0.3))} title="블록 크기 바꾸기"><ZoomIn className="w-4 h-4" /> {Math.round(zoom * 100)}%</button>
+            <button type="button" onClick={() => { setRest(false); setAuto((v) => !v); if (at > n) setAt(0); }} aria-pressed={auto}>{auto ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />} {auto ? '멈춤' : '자동으로 넘기기'}</button>
+            <button type="button" onClick={onClose} aria-label="닫기" title="닫기 (Esc)"><X className="w-4 h-4" /></button>
+          </span>
+        </header>
+
+        {!done ? (
+          <>
+            <div className="fp-stage" ref={stage} onClick={next} role="button" tabIndex={-1} aria-label="화면을 누르면 다음 블록">
+              {at === 0 ? (
+                <div className="fp-start">
+                  <p className="fp-kicker">{plat?.tool}으로 만드는 {hardware?.name || ''}</p>
+                  <h2>화면을 따라<br /><mark>블록을 붙여요</mark></h2>
+                  {goal && <p className="fp-goal">{goal}</p>}
+                  <p className="fp-hint">블록 {n}개 · 화면을 누르면 시작해요</p>
+                </div>
+              ) : (
+                <div className="fp-canvas" style={{ zoom }}><BlockCanvas platformKey={platformKey} blocks={tree} showCategory={false} animate={false} /></div>
+              )}
+              {rest && <span className="fp-rest">여기까지 따라 해요 · 화면을 누르면 계속</span>}
+              {at === n && !rest && <span className="fp-rest ok">다 붙였어요! · 화면을 누르면 마무리</span>}
+            </div>
+            <footer className="fp-bar">
+              <button type="button" className="fp-nav" onClick={prev} disabled={at === 0} aria-label="이전 블록"><ChevronLeft className="w-5 h-5" /></button>
+              <p className="fp-say" aria-live="polite">
+                {cur
+                  ? <><i style={{ background: cur.color }} /><span><b style={{ color: cur.color === '#64748b' ? '#fff' : undefined }} className="fp-cat">{cur.cat || '블록'}</b> 꾸러미에서 <b>「{short(cur.text, 30)}」</b> 블록을 꺼내 {guide}</span></>
+                  : <><i style={{ background: '#a3e635' }} /><span>{plat?.tool}을 열고 새 작품을 준비해요. 준비되면 화면을 눌러요.</span></>}
+              </p>
+              <span className="fp-count">블록 {Math.min(at, n)} / {n}</span>
+              <button type="button" className="fp-nav go" onClick={next} aria-label="다음 블록"><ChevronRight className="w-5 h-5" /></button>
+            </footer>
+            <div className="fp-progress" aria-hidden="true"><i style={{ width: `${(Math.min(at, n) / Math.max(1, n)) * 100}%` }} /></div>
+          </>
+        ) : (
+          <div className="fp-done">
+            <p className="fp-kicker">{levelName}{title ? ` · ${title}` : ''}</p>
+            <h2>오늘 <mark>내가 해낸 것</mark></h2>
+            {goal && <p className="fp-goal">{goal}</p>}
+            <ul className="fp-wins">
+              <li style={{ '--i': 0 }}><span><Check className="w-5 h-5" strokeWidth={3} /></span><div><b>블록 {n}개를 붙였어요</b><em>{plat?.tool}에 실제로 있는 블록만 썼어요</em></div></li>
+              {lines.map(([a, b], i) => <li key={a} style={{ '--i': i + 1 }}><span><Check className="w-5 h-5" strokeWidth={3} /></span><div><b>{a}</b>{b && <em>{b}</em>}</div></li>)}
+            </ul>
+            {tryThis && <p className="fp-more"><b>한 걸음 더</b>{tryThis}</p>}
+            <div className="fp-done-btns">
+              <button type="button" onClick={() => { setAuto(false); setAt(0); }}><RotateCcw className="w-4 h-4" /> 처음부터 다시</button>
+              <button type="button" className="go" onClick={onClose}>조립도로 돌아가기</button>
+            </div>
+          </div>
+        )}
+      </section>
+    </div>,
+    document.body,
+  );
+}

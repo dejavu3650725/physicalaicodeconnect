@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import KitIcon, { KitTile, LevelBars } from './KitIcon.jsx';
 import { Layers, Code2, ListOrdered, Settings2, Sparkles, Lightbulb, Send, CheckCircle2, AlertTriangle, Wand2, Globe2, ArrowRightLeft, Printer, RefreshCw, ShieldCheck, Maximize2, Minimize2, Play, ChevronLeft, ChevronRight, PartyPopper } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
+import FollowPlayer from './FollowPlayer.jsx';
 import CodePanel from './CodePanel.jsx';
 import ShareBar from './ShareBar.jsx';
 import { blockCaption, compileTree, countBlocks, getBlockDef, PLATFORMS } from '../blocks/engine.js';
@@ -37,6 +38,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
   // 휴대폰: 한 번에 한 구역만(아래 탭 바로 전환) · PC: 전부 펼치고 탭은 바로가기
   const [section, setSection] = useState('block');
   const [big, setBig] = useState(false); // 수업용 크게 보기(프로젝터)
+  const [follow, setFollow] = useState(false); // 따라 조립 — 큰 화면에서 한 블록씩
   const barRef = useRef(null);
   const SECTIONS = [
     { key: 'block', label: '블록', icon: Layers },
@@ -102,10 +104,10 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
                 <button key={L.key} role="tab" aria-selected={on} onClick={() => setLevel(L.key)}
                   className={`level-tab text-center sm:text-left min-w-0 !px-2 sm:!px-[.95rem] ${on ? 'on' : ''}`}
                   style={on
-                    ? { borderColor: L.color, background: `linear-gradient(135deg, ${L.color}, ${L.color}cc)`, boxShadow: `0 18px 34px -16px ${L.color}`, color: '#fff' }
-                    : { borderColor: L.color + '55', background: `linear-gradient(135deg, ${L.soft}, #fff 75%)` }}>
+                    ? { borderColor: '#0b1220', background: '#0b1220', boxShadow: '0 18px 34px -18px rgba(11,18,32,.7), inset 0 -4px 0 #a3e635', color: '#fff' }
+                    : { borderColor: '#e2e8f0', background: '#fff' }}>
                   <div className="hidden sm:flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5 text-[11px] font-black" style={{ color: on ? 'rgba(255,255,255,.9)' : L.color }}><span className="w-5 h-5 rounded-full grid place-items-center text-[10px] font-black" style={{ background: on ? '#fff' : L.color, color: on ? L.color : '#fff' }}>{i + 1}</span>STEP {i + 1}</span>
+                    <span className="flex items-center gap-1.5 text-[11px] font-black" style={{ color: on ? '#a3e635' : '#64748b' }}><span className="w-5 h-5 rounded-full grid place-items-center text-[10px] font-black" style={{ background: on ? '#a3e635' : '#e2e8f0', color: on ? '#0b1220' : '#475569' }}>{i + 1}</span>{i + 1}단계</span>
                     <span className="text-[11px] font-bold hidden sm:inline-flex items-center gap-1" style={{ color: on ? 'rgba(255,255,255,.9)' : '#475569' }}>{result.check && (result.check[L.key]?.ok ? <ShieldCheck className="w-3.5 h-3.5" title="단계 규칙 통과" /> : <AlertTriangle className="w-3.5 h-3.5" title="단계 규칙 미충족" />)}{n} 블록</span>
                   </div>
                   <div className="sm:mt-2 flex flex-col sm:flex-row items-center gap-0.5 sm:gap-1.5 text-base sm:text-lg md:text-xl font-black whitespace-nowrap" style={{ color: on ? '#fff' : '#0f172a' }}><LevelBars level={L.key} size={18} /><span>{L.name}</span><span className="text-[11px] sm:text-xs md:text-sm font-bold truncate max-w-full" style={{ color: on ? 'rgba(255,255,255,.92)' : '#334155' }}><span className="hidden sm:inline">· </span>{L.sub}</span></div>
@@ -158,6 +160,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
         <span className="lg:hidden ml-auto text-xs font-bold text-slate-600 truncate">{SECTIONS.find((x) => x.key === section)?.label}</span>
       </div>
 
+      {follow && <FollowPlayer platformKey={platformKey} blocks={shown} title={result.title} levelName={LEVELS.find((x) => x.key === level)?.name || ''} goal={lv.goal} concepts={lv.ctConcepts} tryThis={lv.tryThis} hardware={hardware} onClose={() => setFollow(false)} />}
       <div className="result-grid grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* 블록/코드 */}
         <div id="sec-block" className={`lg:col-span-3 card p-5 md:p-6 flex flex-col scroll-mt-36 ${off('block')} ${big ? 'big-view' : ''}`}>
@@ -169,6 +172,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
               <button className={view === 'code' ? 'on' : ''} onClick={() => setView('code')}><Code2 className="w-4 h-4 inline -mt-0.5" /> 텍스트 코드</button>
             </div>
             {big && <div className="seg">{LEVELS.map((x) => <button key={x.key} className={level === x.key ? 'on' : ''} onClick={() => setLevel(x.key)}><LevelBars level={x.key} size={13} /> {x.name}</button>)}</div>}
+            <button onClick={() => setFollow(true)} className="btn btn-dark !py-2 !px-3.5 text-sm no-print" title="교실 큰 화면에 띄우고 한 블록씩 같이 붙여요"><Play className="w-4 h-4" /> 따라 조립</button>
             <button onClick={() => setBig(!big)} className="chip hover:bg-slate-200 no-print" aria-pressed={big} title="프로젝터·전자칠판용 큰 화면 (Esc로 닫기)">{big ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />} {big ? '원래 크기' : '크게 보기'}</button>
           </div>
           {isDrone && (
@@ -281,7 +285,7 @@ function StepsView({ steps }) {
     <div>
       <div className="flex flex-wrap items-center gap-2 mb-3 no-print">
         {!following
-          ? <button onClick={() => setAt(0)} className="btn btn-dark !py-2 !px-3 text-sm"><Play className="w-4 h-4" /> 한 블록씩 따라 조립</button>
+          ? <button onClick={() => setAt(0)} className="btn btn-dark !py-2 !px-3 text-sm"><Play className="w-4 h-4" /> 목록에서 하나씩 짚기</button>
           : <>
             <button onClick={() => setAt(Math.max(0, at - 1))} disabled={at === 0} className="btn btn-ghost !py-2 !px-3 text-sm" aria-label="이전 블록"><ChevronLeft className="w-4 h-4" /> 이전</button>
             <button onClick={() => setAt(Math.min(n, at + 1))} disabled={at >= n} className="btn btn-primary !py-2 !px-4 text-sm">{at >= n - 1 ? '완성!' : '다음 블록'} <ChevronRight className="w-4 h-4" /></button>
