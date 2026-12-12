@@ -41,11 +41,12 @@ function Block({ platformKey, node, showCategory, isLast, delay = 0 }) {
   const catLabel = PLATFORMS[platformKey].colors[def.cat]?.label;
   const content = <Caption platformKey={platformKey} def={def} node={node} />;
   const tag = showCategory && catLabel ? <span className="bk-tag">{catLabel}</span> : null;
-  const now = node._now ? ' bk-now' : ''; // 따라 조립에서 방금 붙인 블록
+  const ai = def.cat === 'ai' ? ' bk-ai' : ''; // 인공지능 꾸러미 블록 (첫 화면에서 돋보이게)
+  const now = (node._now ? ' bk-now' : '') + ai; // 따라 조립에서 방금 붙인 블록
   const chak = node._now ? <span className="bk-chak" aria-hidden="true">착!</span> : null;
 
-  if (def.shape === 'value') return <span className="bk-value" style={style}>{content}</span>;
-  if (def.shape === 'boolean') return <span className="bk-bool" style={style}>{content}</span>;
+  if (def.shape === 'value') return <span className={`bk-value${ai}`} style={style}>{content}</span>;
+  if (def.shape === 'boolean') return <span className={`bk-bool${ai}`} style={style}>{content}</span>;
 
   if (def.shape === 'hat') {
     return (

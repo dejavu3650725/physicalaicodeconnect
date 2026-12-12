@@ -330,3 +330,13 @@
 @keyframes band-in { from { opacity: 0; transform: scaleX(.2); } }
 @media (prefers-reduced-motion: reduce) { .time-band span { animation: none; } }
 @media print { .time-band span { animation: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* 첫 화면 — 인공지능 블록을 돋보이게 */
+.demo-kit { position: relative; }
+.demo-ai { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #0b1220; background: #a3e635; opacity: 0; transform: scale(.8); transition: opacity .3s .9s, transform .4s cubic-bezier(.2, 1.4, .4, 1) .9s; white-space: nowrap; }
+.demo-ai.on { opacity: 1; transform: none; }
+.demo-canvas, .demo-wait { height: 344px; }
+.demo-canvas .bk-tag { display: none; }
+.demo-canvas .bk-ai > .bk-tag { display: block; right: auto; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); background: #a3e635; color: #0b1220; border: 0; font-size: 10.5px; font-weight: 900; padding: 2px 8px; white-space: nowrap; }
+.demo-canvas .bk-block.bk-ai { box-shadow: 0 0 0 2.5px #a3e635, 0 0 18px 2px rgba(163, 230, 53, .45); z-index: 1; }
+.demo-canvas .bk-bool.bk-ai, .demo-canvas .bk-value.bk-ai { box-shadow: 0 0 0 2px #a3e635, 0 0 12px 1px rgba(163, 230, 53, .5); }

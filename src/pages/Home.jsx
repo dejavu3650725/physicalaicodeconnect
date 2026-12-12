@@ -2,22 +2,39 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, Plug, ShieldCheck, Blocks, Wand2, Sparkles, Route, Users, ClipboardCheck, Compass, Cpu } from 'lucide-react';
 import { HARDWARE, HARDWARE_MAP } from '../data/hardware.js';
 import { SAMPLES } from '../data/samples.js';
-import { PLATFORMS, countBlocks } from '../blocks/engine.js';
+import { PLATFORMS, countBlocks, getBlockDef } from '../blocks/engine.js';
 import BlockCanvas from '../components/BlockCanvas.jsx';
 import KitIcon, { KitTile } from '../components/KitIcon.jsx';
 import { href } from '../lib/router.js';
 import { STAGES, ALGORITHM_PATTERN, ROLES } from '../lib/knowledge.js';
 
+/** 조립도 안의 인공지능 꾸러미 블록 수 (조건 칸에 끼운 블록까지) */
+function countAI(platformKey, list) {
+  let k = 0;
+  for (const b of list || []) {
+    if (getBlockDef(platformKey, b.type)?.cat === 'ai') k += 1;
+    for (const v of Object.values(b.params || {})) if (v && typeof v === 'object') k += countAI(platformKey, [v]);
+    k += countAI(platformKey, b.children) + countAI(platformKey, b.elseChildren);
+  }
+  return k;
+}
+/** 첫 화면에 보여 줄 단계 — 인공지능 블록이 든 단계가 있으면 그것(심화), 없으면 기초 */
+function demoLevel(sample) {
+  for (const key of ['advanced', 'standard']) { const blocks = sample.levels[key]?.blocks; if (blocks && countAI(sample.platformKey, blocks) > 0) return { key, blocks, ai: countAI(sample.platformKey, blocks) }; }
+  return { key: 'basic', blocks: sample.levels.basic.blocks, ai: 0 };
+}
+
 const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } };
 
 /**
  * 여는 장면 — 이 앱이 하는 일 그대로: 학생의 말 한 줄이 적히고, 그 교구에 실제로 있는 블록이 하나씩 끼워진다.
- * 블록은 그림이 아니라 진짜 조립도(예시 설계의 기초 단계)를 앱의 블록 렌더러로 그린 것이다.
+ * 블록은 그림이 아니라 진짜 조립도(예시 설계)를 앱의 블록 렌더러로 그린 것이다.
+ * 사이트 이름이 '피지컬 AI' 이므로, 인공지능 블록이 든 단계(심화)를 보여 주고 그 블록을 돋보이게 한다.
  * 한 교구가 끝나면 다음 교구로 넘어간다. 교구를 직접 고르면 그 교구에서 멈춘다. 움직임을 줄인 기기에서는 완성된 모습만.
  */
 function LiveDemo({ hwId, auto, onDone }) {
   const hw = HARDWARE_MAP[hwId]; const sample = SAMPLES[hwId];
-  const blocks = sample.levels.basic.blocks; const n = countBlocks(blocks);
+  const { blocks, ai, key: lvKey } = demoLevel(sample); const n = countBlocks(blocks); const wait = Math.min(n, 9);
   const still = useRef(reducedMotion()).current;
   const [typed, setTyped] = useState(still ? sample.idea.length : 0);
   const [phase, setPhase] = useState(still ? 'done' : 'type'); // type → build → done
@@ -30,8 +47,8 @@ function LiveDemo({ hwId, auto, onDone }) {
       if (i >= sample.idea.length) {
         clearInterval(t);
         timers.push(setTimeout(() => setPhase('build'), 420));
-        timers.push(setTimeout(() => setPhase('done'), 420 + 260 + n * 170 + 300));
-        if (auto) timers.push(setTimeout(() => onDone?.(), 420 + 260 + n * 170 + 4200));
+        timers.push(setTimeout(() => setPhase('done'), 420 + 260 + wait * 170 + 300));
+        if (auto) timers.push(setTimeout(() => onDone?.(), 420 + 260 + wait * 170 + 5200));
       }
     }, 62);
     return () => { clearInterval(t); timers.forEach(clearTimeout); };
@@ -44,11 +61,11 @@ function LiveDemo({ hwId, auto, onDone }) {
       </div>
       <div className={`demo-wire ${phase !== 'type' ? 'on' : ''}`} aria-hidden="true"><i /></div>
       <div className="demo-stage">
-        <div className="demo-kit"><KitTile hw={hw} size={38} /><span><b>{hw.name}</b><em>{hw.tool} 블록</em></span></div>
+        <div className="demo-kit"><KitTile hw={hw} size={38} /><span><b>{hw.name}</b><em>{hw.tool} 블록{lvKey === 'advanced' ? ' · 심화' : ''}</em></span>{ai > 0 && <span className={`demo-ai ${phase !== 'type' ? 'on' : ''}`}><Sparkles className="w-3.5 h-3.5" /> 인공지능 블록 {ai}개</span>}</div>
         {phase === 'type'
           ? <div className="demo-wait" aria-hidden="true">{[0, 1, 2, 3].map((k) => <i key={k} style={{ width: `${46 + ((k * 37) % 40)}%` }} />)}</div>
-          : <div className="demo-canvas" key={hwId}><BlockCanvas platformKey={sample.platformKey} blocks={blocks} compact showCategory={false} animate={false} /></div>}
-        <p className={`demo-ok ${phase === 'done' ? 'on' : ''}`}><Check className="w-4 h-4" strokeWidth={3} /> {hw.tool}에 실제로 있는 블록 {n}개 · 코드는 블록에서 자동 변환</p>
+          : <div className="demo-canvas" key={hwId}><BlockCanvas platformKey={sample.platformKey} blocks={blocks} compact showCategory animate={false} /></div>}
+        <p className={`demo-ok ${phase === 'done' ? 'on' : ''}`}><Check className="w-4 h-4" strokeWidth={3} /> {hw.tool}에 실제로 있는 블록 {n}개{ai > 0 ? ` · 인공지능 블록 ${ai}개 포함` : ' · 코드는 블록에서 자동 변환'}</p>
       </div>
     </div>
   );
@@ -69,7 +86,7 @@ export default function Home() {
           <div className="fade-up min-w-0">
             <p className="text-[12.5px] font-bold text-slate-400 [word-break:keep-all]">서울특별시교육청 AI피지컬컴퓨팅융합교육연구회 · 학교자율시간 프로그램</p>
             <h1 className="mt-4 text-[2rem] sm:text-[3.2rem] xl:text-[3.5rem] font-black leading-[1.1] tracking-tight">학생의 말 한 줄이<br /><span className="whitespace-nowrap"><span className="text-lime-300">진짜 교구 블록</span>이 됩니다</span></h1>
-            <p className="mt-5 text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl [word-break:keep-all]">피지컬 AI 코드 커넥트는 교구에 실제로 있는 블록만으로 기초·기본·심화 조립도를 만들고, 코드와 4단계 수업 흐름까지 함께 설계합니다.</p>
+            <p className="mt-5 text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl [word-break:keep-all]">피지컬 AI 코드 커넥트는 교구에 실제로 있는 블록과 인공지능 블록만으로 기초·기본·심화 조립도를 만들고, 코드와 4단계 수업 흐름까지 함께 설계합니다.</p>
             <form onSubmit={go} className="hero-form mt-8">
               <div className="hero-kits" role="radiogroup" aria-label="교구 고르기">
                 {HARDWARE.map((h) => (
