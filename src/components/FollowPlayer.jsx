@@ -183,7 +183,7 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
 
   // 카드 안에서 열려도 화면 전체를 덮도록 body 에 직접 붙인다 (조상에 transform 이 있으면 fixed 가 갇힌다)
   return createPortal(
-    <div ref={root} className={`fp ${carry ? 'fp-carry' : ''}`} role="dialog" aria-modal="true" aria-label="따라 조립" style={{ '--kit': hardware?.color || '#8ad000' }}>
+    <div ref={root} className={`fp ${carry ? 'fp-carry' : ''} ${done ? 'fp-learn' : ''}`} role="dialog" aria-modal="true" aria-label="따라 조립" style={{ '--kit': hardware?.color || '#8ad000' }}>
       {/* 왼쪽 — 블록 꾸러미 */}
       <aside className="fp-side" aria-hidden={done}>
         <p className="fp-side-h">블록 꾸러미</p>
@@ -204,8 +204,8 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
         <header className="fp-top">
           <span className="fp-title"><b>{levelName}</b>{title ? ` · ${title}` : ''}</span>
           <span className="fp-tools">
-            <button type="button" onClick={() => setZoom((z) => (z >= 1.6 ? 1 : z + 0.3))} title="블록 크기 바꾸기"><ZoomIn className="w-4 h-4" /> {Math.round(zoom * 100)}%</button>
-            <button type="button" onClick={() => { setRest(false); setAuto((v) => !v); if (at > n) setAt(0); }} aria-pressed={auto}>{auto ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />} {auto ? '멈춤' : '자동으로 넘기기'}</button>
+            <button type="button" className="fp-only-build" onClick={() => setZoom((z) => (z >= 1.6 ? 1 : z + 0.3))} title="블록 크기 바꾸기"><ZoomIn className="w-4 h-4" /> {Math.round(zoom * 100)}%</button>
+            <button type="button" className="fp-only-build" onClick={() => { setRest(false); setAuto((v) => !v); if (at > n) setAt(0); }} aria-pressed={auto}>{auto ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />} {auto ? '멈춤' : '자동으로 넘기기'}</button>
             <button type="button" onClick={() => { try { if (document.fullscreenElement) document.exitFullscreen(); else root.current?.requestFullscreen?.(); } catch { /* 전체 화면을 못 쓰는 기기 */ } }} title="전체 화면 (프로젝터·전자칠판)" aria-label="전체 화면"><Maximize className="w-4 h-4" /></button>
             <button type="button" onClick={onClose} aria-label="닫기" title="닫기 (Esc)"><X className="w-4 h-4" /></button>
           </span>

@@ -94,10 +94,10 @@ export function predictQuiz(platformKey, tree, seed = 1) {
   const acts = (list) => (list || []).filter((b) => { const d = getBlockDef(platformKey, b.type); return d && !WAIT.test(d.id) && isStack(d); });
   const say = (list) => acts(list).slice(0, 2).map((b) => text(platformKey, b)).join(' → ');
   const cond = nodes.find((x) => isCondition(x.def) && acts(x.node.children).length && x.node.params?.COND?.type);
-  let q, focus, answer, wrong = [], why;
+  let q, focus, answer, wrong = [], why, show = null, ask = 0;
   if (cond) {
     const c = text(platformKey, cond.node.params.COND);
-    q = [`「${c}」 조건이 `, '맞을 때', ', 무슨 일이 일어날까요?'];
+    q = ['노란 테두리 블록의 조건이 ', '맞을 때', ', 무슨 일이 일어날까요?']; show = cond.node.params.COND; ask = cond.node._id; void c; // 육각형 블록은 테두리가 잘려서, 그 블록을 품은 조건 블록에 표시한다
     focus = cond.node._id; answer = say(cond.node.children);
     if (acts(cond.node.elseChildren).length) wrong.push(say(cond.node.elseChildren));
     nodes.filter((x) => (isCondition(x.def) || isLoop(x.def) || isHat(x.def)) && x.node._id !== cond.node._id).forEach((x) => { if (acts(x.node.children).length) wrong.push(say(x.node.children)); if (acts(x.node.elseChildren).length) wrong.push(say(x.node.elseChildren)); });
@@ -107,14 +107,14 @@ export function predictQuiz(platformKey, tree, seed = 1) {
     const hat = nodes.find((x) => isHat(x.def) && acts(x.node.children).length >= 2);
     if (!hat) return null;
     const list = acts(hat.node.children);
-    q = [`「${text(platformKey, hat.node)}」 그러면 `, '맨 처음', '에 무슨 일이 일어날까요?'];
+    q = ['노란 테두리의 블록이 실행되면 ', '맨 처음', '에 무슨 일이 일어날까요?']; show = bare(hat.node); ask = hat.node._id;
     focus = list[0]._id; answer = text(platformKey, list[0]);
     wrong = [text(platformKey, list[list.length - 1]), ...list.slice(1, -1).map((b) => text(platformKey, b))];
     why = '블록은 위에서 아래로 한 줄씩 차례대로 실행돼요.';
   }
   wrong = [...new Set(wrong)].filter((w) => w && w !== answer).slice(0, 2);
   if (!answer || !wrong.length) return null;
-  return { q, focus, answer, why, choices: shuffle([{ text: answer, ok: true }, ...wrong.map((w) => ({ text: w, ok: false }))], seed) };
+  return { q, show, ask, focus, answer, why, choices: shuffle([{ text: answer, ok: true }, ...wrong.map((w) => ({ text: w, ok: false }))], seed) };
 }
 
 // ---------- ② 스스로 고치기 ----------

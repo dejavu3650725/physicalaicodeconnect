@@ -168,19 +168,23 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
         {/* 블록/코드 */}
         <BigPortal on={big}>
         <div id="sec-block" className={`lg:col-span-3 card p-5 md:p-6 flex flex-col scroll-mt-36 ${off('block')} ${big ? 'big-view' : ''}`} role={big ? 'dialog' : undefined} aria-modal={big ? 'true' : undefined} aria-label={big ? '블록 조립도 크게 보기' : undefined}>
-          <div className={`flex items-center justify-between gap-3 border-b border-slate-100 pb-3 mb-4 flex-wrap ${big ? 'big-head' : ''}`}>
+          <div className={`blk-head border-b border-slate-100 pb-3 mb-4 ${big ? 'big-head' : ''}`}>
             <h3 className="font-extrabold text-slate-800 flex items-center gap-2"><Layers className="w-5 h-5 text-lime-600" /> {PLATFORMS[platformKey].tool} 블록 조립도</h3>
+            {big
+              ? <button onClick={() => setBig(false)} className="big-close no-print" title="닫기 (Esc)"><Minimize2 className="w-4 h-4" /> 원래 크기로</button>
+              : <button onClick={() => setBig(true)} className="chip hover:bg-slate-200 no-print" title="프로젝터·전자칠판용 큰 화면 (Esc로 닫기)"><Maximize2 className="w-3.5 h-3.5" /> 크게 보기</button>}
+            <div className="blk-tools">
             <div className="seg no-print">
               <button className={view === 'block' ? 'on' : ''} onClick={() => setView('block')}>블록</button>
               <button className={view === 'steps' ? 'on' : ''} onClick={() => setView('steps')}><ListOrdered className="w-4 h-4 inline -mt-0.5" /> 조립 순서</button>
               <button className={view === 'code' ? 'on' : ''} onClick={() => setView('code')}><Code2 className="w-4 h-4 inline -mt-0.5" /> 텍스트 코드</button>
             </div>
             {big && <div className="seg">{LEVELS.map((x) => <button key={x.key} className={level === x.key ? 'on' : ''} onClick={() => setLevel(x.key)}><LevelBars level={x.key} size={13} /> {x.name}</button>)}</div>}
+              <span className="blk-acts no-print">
             <button onClick={() => setFollow('play')} className="btn btn-dark !py-2 !px-3.5 text-sm no-print" title="한 블록씩 따라 붙이고, 돌려 보고, 스스로 고쳐요"><Play className="w-4 h-4" /> 따라 조립</button>
             <button onClick={() => setFollow('quiz')} className="btn btn-ghost !py-2 !px-3.5 text-sm no-print" title="빈칸 · 틀린 블록 찾기 · 순서 맞추기 — 혼자서 풀고 바로 확인해요"><Puzzle className="w-4 h-4" /> 스스로 도전</button>
-            {big
-              ? <button onClick={() => setBig(false)} className="big-close no-print" title="닫기 (Esc)"><Minimize2 className="w-4 h-4" /> 원래 크기로</button>
-              : <button onClick={() => setBig(true)} className="chip hover:bg-slate-200 no-print" title="프로젝터·전자칠판용 큰 화면 (Esc로 닫기)"><Maximize2 className="w-3.5 h-3.5" /> 크게 보기</button>}
+              </span>
+            </div>
           </div>
           {isDrone && (
             <div className={`mb-3 rounded-2xl border p-3 text-sm no-print ${ground ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>

@@ -715,3 +715,148 @@ span.bk-hole { min-width: 64px; justify-content: center; text-align: center; }
 .ln-sheet-cols { display: flex; align-items: flex-start; gap: 34px; width: max-content; }
 .ln-sheet-cont > p { margin-bottom: 8px; font-size: 13px; font-weight: 800; color: #536176; }
 .ln-sheet-cont:not(.tops) .bk-stack { display: flex; } .ln-sheet-cont .bk-stack + .bk-stack { margin-top: 0; }
+
+/* ---------- 스스로 배우기 2 — 배치와 박자 ----------
+   움직임은 "무엇이 바뀌었는지"를 알려 줄 때만 쓴다: 화면이 넘어갈 때 · 답이 드러날 때 · 도움이 열릴 때 · 맞았을 때.
+   박자는 세 가지로 맞춘다: 눌림 .18s · 드러남 .5s · 자리 옮김 .6s. 차례로 나타나는 것은 55~70ms 간격. */
+.fp { --e-out: cubic-bezier(.22, 1, .36, 1); --e-spring: cubic-bezier(.2, 1.35, .4, 1); }
+.fp-learn .fp-only-build { display: none; }
+@media (min-width: 761px) {
+  .fp { transition: grid-template-columns .6s var(--e-out); }
+  .fp.fp-learn { grid-template-columns: 0 minmax(0, 1fr); }
+  .fp-side { transition: opacity .25s, padding .6s var(--e-out); }
+  .fp-learn .fp-side { opacity: 0; padding-left: 0; padding-right: 0; border-right-width: 0; overflow: hidden; pointer-events: none; }
+}
+@media (max-width: 760px) { .fp-learn .fp-side { display: none; } .fp.fp-learn { grid-template-rows: minmax(0, 1fr); } }
+
+.ln-root, .ln-phase { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+@keyframes ln-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes ln-stage-in { from { opacity: 0; transform: translateY(14px) scale(.99); } }
+@keyframes ln-stage-first { from { transform: translateX(-34%); } }
+@keyframes ln-ok { 0% { transform: scale(.975); } 55% { transform: scale(1.012); } 100% { transform: none; } }
+@keyframes ln-ring { 0% { outline-color: rgba(34, 197, 94, 0); outline-offset: 16px; } 45% { outline-color: #22c55e; outline-offset: 3px; } 70% { outline-offset: 7px; } 100% { outline-color: #22c55e; outline-offset: 3px; } }
+@keyframes ln-bulb { 0% { transform: scale(.4) rotate(-18deg); opacity: 0; } 60% { transform: scale(1.2) rotate(6deg); opacity: 1; } 100% { transform: none; } }
+@keyframes ln-line { from { transform: scaleX(0); } }
+
+/* 길잡이 줄 */
+.ln-rail { display: flex; align-items: center; margin: 0; padding: 0 clamp(18px, 2.6vw, 38px) 12px; list-style: none; font-size: 13.5px; font-weight: 800; color: #64748b; animation: ln-rise .5s var(--e-out) both; }
+.ln-rail li { display: flex; align-items: center; gap: 8px; white-space: nowrap; transition: color .3s; }
+.ln-rail li + li::before { content: ''; width: clamp(14px, 3.2vw, 46px); height: 2px; margin: 0 8px 0 10px; border-radius: 2px; background: rgba(255, 255, 255, .14); transition: background .4s; }
+.ln-rail li.done + li::before { background: #a3e635; transform-origin: left; animation: ln-line .5s var(--e-out) both; }
+.ln-rail li > span { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #94a3b8; font-size: 12px; font-weight: 900; transition: background .3s, color .3s, box-shadow .3s; }
+.ln-rail li.now { color: #fff; } .ln-rail li.now > span { background: #a3e635; color: #0b1220; box-shadow: 0 0 0 4px rgba(163, 230, 53, .2); }
+.ln-rail li.done { color: #94a3b8; } .ln-rail li.done > span { background: rgba(163, 230, 53, .18); color: #a3e635; }
+.ln-rail.quiz { justify-content: space-between; gap: 12px; }
+.ln-rail-q b { margin-left: 10px; color: #fff; }
+.ln-rail.quiz button { height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .08); color: #cbd5e1; font-size: 13px; font-weight: 800; }
+.ln-rail.quiz button:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+@media (max-width: 760px) { .ln-rail { padding: 0 14px 8px; } .ln-rail li:not(.now) { font-size: 0; gap: 0; } .ln-rail li + li::before { width: 14px; margin: 0 6px; } }
+
+/* 화면이 넘어올 때 — 글은 위에서부터 차례로, 작업 공간은 한 번에 */
+.ln-phase > .fp-done > *, .ln-phase .ln-ask > * { animation: ln-rise .5s var(--e-out) both; }
+.ln-phase > .fp-done > :nth-child(2), .ln-phase .ln-ask > :nth-child(2) { animation-delay: 60ms; }
+.ln-phase > .fp-done > :nth-child(3), .ln-phase .ln-ask > :nth-child(3) { animation-delay: 120ms; }
+.ln-phase > .fp-done > :nth-child(4), .ln-phase .ln-ask > :nth-child(4) { animation-delay: 180ms; }
+.ln-phase > .fp-done > :nth-child(5), .ln-phase .ln-ask > :nth-child(5) { animation-delay: 240ms; }
+.ln-phase > .fp-done > :nth-child(n+6), .ln-phase .ln-ask > :nth-child(n+6) { animation-delay: 300ms; }
+.ln-phase .ln-ask > .ln-say, .ln-phase .ln-ask > .ln-hints { animation: ln-rise .4s var(--e-out) both; animation-delay: 0s; }
+.ln-phase .ln-ask > .ln-go { animation: ln-rise .4s var(--e-out) both; animation-delay: .16s; }
+.ln-phase .ln-stage { animation: ln-stage-in .55s var(--e-out) both; animation-delay: 80ms; }
+.ln-first .ln-phase .ln-stage { animation: ln-stage-first .65s var(--e-out) both; animation-delay: 0s; }
+.ln-first .ln-phase .ln-ask > * { animation-delay: 260ms; } .ln-first .ln-phase .ln-ask > :nth-child(2) { animation-delay: 330ms; } .ln-first .ln-phase .ln-ask > :nth-child(3) { animation-delay: 400ms; } .ln-first .ln-phase .ln-ask > :nth-child(n+4) { animation-delay: 470ms; }
+.fp-done .fp-wins li, .fp-done .fp-thinks li { animation-delay: calc(180ms + var(--i, 0) * 70ms); }
+
+/* 배치 — 물음 칸은 글이 편히 읽히는 폭, 작업 공간은 남는 폭 */
+.ln-quiz { grid-template-columns: minmax(340px, 40%) minmax(0, 1fr); gap: 18px; padding: 0 16px 16px; }
+.ln-ask { padding: 14px clamp(14px, 2vw, 26px) 22px clamp(18px, 2.6vw, 38px); }
+.ln-ask h3 { font-size: clamp(24px, 2.5vw, 38px); max-width: 16em; text-wrap: balance; }
+.ln-ask .fp-kicker { display: flex; align-items: center; gap: 12px; }
+.ln-dots { display: inline-flex; gap: 6px; } .ln-dots i { width: 22px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .16); transition: background .3s; } .ln-dots i.done { background: #a3e635; } .ln-dots i.now { background: #fff; }
+.ln-stage { border-radius: 24px; box-shadow: inset 0 0 0 1px rgba(11, 18, 32, .04); }
+.ln-stage .bk-canvas { background: none; padding: 0; overflow: visible; }
+
+/* 예측 — 고르면 눌리고, 한 박자 쉰 뒤 조립도의 답이 켜진다 */
+.ln-texts button { transition: transform .18s var(--e-out), border-color .25s, background .25s, opacity .35s; }
+.ln-texts button.picked { transform: scale(.985); border-color: #fff; background: rgba(255, 255, 255, .12); }
+.ln-texts button.ok { animation: ln-ok .5s var(--e-spring) both; }
+.ln-texts button.dim, .ln-texts button:disabled:not(.ok):not(.no):not(.picked) { opacity: .34; }
+.bk-m-good { outline: 4px solid #22c55e; outline-offset: 3px; animation: ln-ring .9s var(--e-out) both; animation-delay: .12s; }
+
+/* 보기 고르기 */
+.ln-choices button { transition: transform .18s var(--e-out), border-color .2s, opacity .35s, filter .35s, background .25s; box-shadow: 0 1px 0 rgba(255, 255, 255, .5) inset; }
+.ln-choices button:active:not(:disabled) { transform: scale(.985); }
+.ln-choices button.ok { animation: ln-ok .5s var(--e-spring) both; }
+.ln-choices button.gone { transform: scale(.97); }
+.ln-choices button.no.shake { animation: ln-shake .38s; }
+
+/* 도움 */
+.ln-hint svg { animation: ln-bulb .5s var(--e-spring) both; animation-delay: .1s; }
+.ln-hint-btn { transition: border-color .2s, color .2s, transform .18s var(--e-out); } .ln-hint-btn:active { transform: scale(.97); }
+
+/* 교구에서 실행 */
+.ln-run { max-width: none; }
+.ln-run-btns button { transition: transform .2s var(--e-out), box-shadow .2s; box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .7); }
+.ln-run-btns button > svg { box-sizing: content-box; flex-shrink: 0; width: 26px; height: 26px; padding: 11px; border-radius: 16px; background: rgba(11, 18, 32, .1); }
+.ln-run-btns button:active { transform: scale(.985); }
+.ln-expect { border-left: 4px solid #a3e635; border-radius: 6px 18px 18px 6px; }
+
+/* 스스로 고치기 */
+.ln-syms li { animation: ln-rise .45s var(--e-out) both; animation-delay: calc(160ms + var(--i) * 55ms); }
+.ln-syms button svg { opacity: .5; transition: transform .2s var(--e-out), opacity .2s; } .ln-syms button:hover svg { transform: translateX(4px); opacity: 1; }
+.ln-checks li { animation: ln-rise .45s var(--e-out) both; } .ln-checks li:nth-child(2) { animation-delay: 70ms; } .ln-checks li:nth-child(3) { animation-delay: 140ms; }
+.ln-checks button { transition: border-color .25s, background .25s, transform .18s var(--e-out); } .ln-checks button:active { transform: scale(.99); }
+.ln-checks button > span { transition: background .25s; } .ln-checks li.on button > span { animation: ln-ok .4s var(--e-spring); }
+.ln-ladder { animation: ln-rise .45s var(--e-out) both; }
+
+/* 순서 맞추기 — 다 놓으면 차례대로 한 번 켜진다 */
+.ln-order li.on .bk-canvas { animation: ln-ok .4s var(--e-spring) both; }
+
+/* 제출용 한 장 */
+.ln-sheet { animation: ln-rise .5s var(--e-out) both; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
+.ln-sheet > header { border-bottom: 0; box-shadow: inset 0 5px 0 var(--kit); padding-top: 22px; }
+.ln-sheet-body { border-top: 1px solid #e2e8f0; }
+
+@media (max-width: 860px) { .ln-quiz { display: block; padding: 0 12px 16px; } .ln-ask { padding: 8px 6px 16px; } .ln-first .ln-phase .ln-stage { animation-name: ln-stage-in; } }
+@media (prefers-reduced-motion: reduce) {
+  .fp, .fp-side { transition: none; }
+  .ln-rail, .ln-rail li.done + li::before, .ln-phase > .fp-done > *, .ln-phase .ln-ask > *, .ln-phase .ln-stage, .ln-texts button.ok, .bk-m-good, .ln-choices button.ok, .ln-choices button.no.shake, .ln-hint svg, .ln-syms li, .ln-checks li, .ln-checks li.on button > span, .ln-ladder, .ln-order li.on .bk-canvas, .ln-sheet { animation: none; }
+}
+
+/* 예측 — 묻는 조건을 블록 모양 그대로 보여 준다 (오른쪽 조립도의 그 블록과 같은 색, 같은 모양) */
+.ln-cond { margin-top: 10px; align-self: stretch; overflow: hidden; padding: 12px 14px 12px; border-radius: 18px; background: #f7f8fc; }
+.ln-cond .bk-canvas { container-type: normal; background: none; padding: 0; overflow: visible; width: max-content; }
+.ln-cond .bk-arm, .ln-cond .bk-foot, .ln-cond .bk-else { display: none; }
+.ln-cond + h3 { margin-top: 14px; }
+.ln-texts button.picked { opacity: 1; }
+
+/* 실행 · 고치기도 같은 짜임 — 왼쪽에 할 일, 오른쪽에 내 조립도 (견주어 볼 수 있게) */
+.ln-run .ln-expect { margin-top: 16px; max-width: none; font-size: clamp(15px, 1.4vw, 19px); }
+.ln-run-btns { margin-top: 14px; grid-template-columns: 1fr; gap: 10px; max-width: none; }
+.ln-run-btns button { padding: 16px 18px; border-radius: 20px; }
+.ln-run-btns b { font-size: clamp(17px, 1.6vw, 21px); }
+.ln-syms { margin-top: 16px; grid-template-columns: 1fr; gap: 8px; }
+.ln-syms button { padding: 15px 18px; border-radius: 18px; font-size: clamp(15px, 1.45vw, 18.5px); }
+.ln-checks { margin-top: 14px; gap: 8px; max-width: none; }
+.ln-checks button { padding: 13px 16px; font-size: clamp(14.5px, 1.3vw, 17px); }
+.ln-note, .ln-ladder { max-width: none; font-size: 14.5px; }
+.ln-fix-btns { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.ln-fix-btns button { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px; border-radius: 15px; background: rgba(255, 255, 255, .08); color: #fff; font-size: 15px; font-weight: 800; transition: transform .18s var(--e-out), opacity .25s; }
+.ln-fix-btns .go { background: #a3e635; color: #0b1220; font-weight: 900; } .ln-fix-btns button:disabled { opacity: .45; cursor: not-allowed; } .ln-fix-btns button:active:not(:disabled) { transform: scale(.97); }
+.ln-fix-more { margin-top: 12px; display: flex; gap: 16px; } .ln-fix-more button { font-size: 14px; font-weight: 700; color: #94a3b8; text-decoration: underline; text-underline-offset: 4px; } .ln-fix-more button:hover { color: #fff; }
+.ln-skip { margin-top: 14px; }
+
+/* 조립도 카드 머리 — 윗줄: 제목과 크게 보기 / 아랫줄: 보기 바꾸기(왼쪽) · 할 일(오른쪽) */
+.blk-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 12px; }
+.blk-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.blk-acts { margin-left: auto; display: flex; gap: 8px; }
+@media (max-width: 520px) { .blk-acts { margin-left: 0; width: 100%; } .blk-acts .btn { flex: 1; justify-content: center; } }
+/* 도전 화면의 보기 블록은 머리만 보여 준다 */
+.ln-choices .bk-arm, .ln-choices .bk-foot, .ln-choices .bk-else, .ln-order .bk-arm, .ln-order .bk-foot, .ln-order .bk-else { display: none; }
+.ln-choices li:has(> button.used) { display: none; }
+
+.ln-cond { align-self: flex-start; max-width: 100%; }
+.ln-cond.is-off { height: 0; padding-top: 0; padding-bottom: 0; margin: 0; visibility: hidden; align-self: stretch; }
+@keyframes ln-ask { 0%, 100% { outline-color: #facc15; } 50% { outline-color: rgba(250, 204, 21, .35); } }
+.bk-m-ask { outline: 4px solid #facc15; outline-offset: 3px; animation: ln-ask 1.8s ease-in-out 3; }
+@media (prefers-reduced-motion: reduce) { .bk-m-ask { animation: none; } }
+.ln-ask h3 mark, .fp-done h2 mark { white-space: nowrap; }
