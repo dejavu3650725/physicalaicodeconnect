@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import KitIcon, { KitTile, LevelBars } from './KitIcon.jsx';
 import { Layers, Code2, ListOrdered, Settings2, MessageSquareText, Lightbulb, Send, CheckCircle2, AlertTriangle, Globe2, ArrowRightLeft, Printer, RefreshCw, ShieldCheck, Maximize2, Minimize2, Play, ChevronLeft, ChevronRight, PartyPopper } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
@@ -7,6 +8,7 @@ import CodePanel from './CodePanel.jsx';
 import ShareBar from './ShareBar.jsx';
 import { blockCaption, compileTree, countBlocks, getBlockDef, PLATFORMS } from '../blocks/engine.js';
 import { LEVELS } from '../data/hardware.js';
+import { prepSteps, prepLine } from '../lib/prep.js';
 import { toGroundTest, GROUND_LEGEND } from '../lib/groundTest.js';
 import { normalizeTree } from '../blocks/engine.js';
 import { STAGES, hintsFor, warmupFor, ALGORITHM_PATTERN, ROLES } from '../lib/knowledge.js';
@@ -63,6 +65,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
   const groundData = useMemo(() => (isDrone ? (() => { const g = toGroundTest(lv.blocks); return { ...g, blocks: normalizeTree(platformKey, g.blocks, []) }; })() : null), [isDrone, platformKey, lv.blocks]);
   const shown = ground && groundData ? groundData.blocks : lv.blocks;
   const steps = useMemo(() => linearize(platformKey, shown), [platformKey, shown]);
+  const preps = useMemo(() => prepSteps(platformKey, shown, hardware), [platformKey, shown, hardware]);
   const printCode = useMemo(() => { try { const lang = PLATFORMS[platformKey].langs[0]; return { label: lang.label, code: compileTree(platformKey, shown || [], lang.key).code }; } catch { return null; } }, [platformKey, shown]);
   const unknown = (lv.issues || []).filter((i) => i.kind === 'unknown_block' || i.kind === 'unknown_value');
   const check = result.check?.[level];
@@ -162,8 +165,9 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
       {follow && <FollowPlayer platformKey={platformKey} blocks={shown} title={result.title} levelName={LEVELS.find((x) => x.key === level)?.name || ''} goal={lv.goal} concepts={lv.ctConcepts} tryThis={lv.tryThis} hardware={hardware} onClose={() => setFollow(false)} />}
       <div className="result-grid grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* 블록/코드 */}
-        <div id="sec-block" className={`lg:col-span-3 card p-5 md:p-6 flex flex-col scroll-mt-36 ${off('block')} ${big ? 'big-view' : ''}`}>
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 mb-4 flex-wrap">
+        <BigPortal on={big}>
+        <div id="sec-block" className={`lg:col-span-3 card p-5 md:p-6 flex flex-col scroll-mt-36 ${off('block')} ${big ? 'big-view' : ''}`} role={big ? 'dialog' : undefined} aria-modal={big ? 'true' : undefined} aria-label={big ? '블록 조립도 크게 보기' : undefined}>
+          <div className={`flex items-center justify-between gap-3 border-b border-slate-100 pb-3 mb-4 flex-wrap ${big ? 'big-head' : ''}`}>
             <h3 className="font-extrabold text-slate-800 flex items-center gap-2"><Layers className="w-5 h-5 text-lime-600" /> {PLATFORMS[platformKey].tool} 블록 조립도</h3>
             <div className="seg no-print">
               <button className={view === 'block' ? 'on' : ''} onClick={() => setView('block')}>블록</button>
@@ -172,7 +176,9 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
             </div>
             {big && <div className="seg">{LEVELS.map((x) => <button key={x.key} className={level === x.key ? 'on' : ''} onClick={() => setLevel(x.key)}><LevelBars level={x.key} size={13} /> {x.name}</button>)}</div>}
             <button onClick={() => setFollow(true)} className="btn btn-dark !py-2 !px-3.5 text-sm no-print" title="교실 큰 화면에 띄우고 한 블록씩 같이 붙여요"><Play className="w-4 h-4" /> 따라 조립</button>
-            <button onClick={() => setBig(!big)} className="chip hover:bg-slate-200 no-print" aria-pressed={big} title="프로젝터·전자칠판용 큰 화면 (Esc로 닫기)">{big ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />} {big ? '원래 크기' : '크게 보기'}</button>
+            {big
+              ? <button onClick={() => setBig(false)} className="big-close no-print" title="닫기 (Esc)"><Minimize2 className="w-4 h-4" /> 원래 크기로</button>
+              : <button onClick={() => setBig(true)} className="chip hover:bg-slate-200 no-print" title="프로젝터·전자칠판용 큰 화면 (Esc로 닫기)"><Maximize2 className="w-3.5 h-3.5" /> 크게 보기</button>}
           </div>
           {isDrone && (
             <div className={`mb-3 rounded-2xl border p-3 text-sm no-print ${ground ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-slate-50'}`}>
@@ -187,6 +193,9 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
             <div className="mb-3 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 flex gap-2"><AlertTriangle className="w-4 h-4 shrink-0" /> 실제 {PLATFORMS[platformKey].tool}에 없는 블록 {unknown.length}개를 자동으로 제외했습니다: {[...new Set(unknown.map((u) => u.type))].join(', ')}</div>
           )}
           {view === 'block' && <CatLegend platformKey={platformKey} blocks={shown} className="mb-3" />}
+          {view !== 'code' && preps.length > 0 && (
+            <p className="prep-strip mb-3"><b>조립 전에 준비</b>{preps.map((x) => <span key={x.kind} style={{ '--c': x.color }}><i />{x.title}{prepLine(x) && <em>{prepLine(x)}</em>}</span>)}</p>
+          )}
           {view === 'block' && <div className="big-zoom"><BlockCanvas key={level + (ground ? '-g' : '')} platformKey={platformKey} blocks={shown} /></div>}
           {view === 'steps' && <div className="big-zoom"><StepsView key={level + (ground ? '-g' : '')} steps={steps} /></div>}
           {view === 'code' && <CodePanel key={level + (ground ? '-g' : '')} platformKey={platformKey} blocks={shown} />}
@@ -198,6 +207,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
           )}
           <div className="mt-4 text-xs text-slate-500 flex items-center gap-2 no-print"><Printer className="w-4 h-4" /> 블록 조립도는 브라우저 인쇄(Ctrl+P)로 학생 활동지처럼 출력할 수 있어요.</div>
         </div>
+        </BigPortal>
 
         {/* 우측: 해설·변수 */}
         <div id="sec-explain" className={`lg:col-span-2 space-y-5 scroll-mt-36 ${off('explain')}`}>
@@ -273,6 +283,9 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
     </section>
   );
 }
+
+/** 크게 보기일 때는 카드 안이 아니라 body 에 직접 붙인다 — 조상에 transform 이 있으면 fixed 가 그 안에 갇혀 머리 줄 밑에 깔리고, 닫는 단추가 가려진다 */
+function BigPortal({ on, children }) { return on ? createPortal(children, document.body) : children; }
 
 /** 조립 순서 — 목록으로 보거나, 한 블록씩 따라 조립(진행 표시·완성 축하) */
 function StepsView({ steps }) {

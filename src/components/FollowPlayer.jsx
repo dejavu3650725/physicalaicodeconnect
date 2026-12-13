@@ -1,16 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, ChevronRight, Maximize, Pause, Play, RotateCcw, X, ZoomIn } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Maximize, MousePointerClick, Pause, Play, RotateCcw, X, ZoomIn } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
 import KitIcon from './KitIcon.jsx';
 import { getBlockDef, PLATFORMS } from '../blocks/engine.js';
+import { prepSteps, ENTRY_AI_ALL } from '../lib/prep.js';
 
 /**
  * 따라 조립 — 교실 큰 화면에 띄워 놓고 한 블록씩 같이 붙이는 화면.
  * 「스마트폰 습관 지킴이」 따라 붙이기 영상의 문법 그대로다:
- *   왼쪽 블록 꾸러미(지금 꺼낼 꾸러미가 켜진다) · 가운데 작업 공간(블록이 하나씩 '착' 붙는다)
+ *   왼쪽 블록 꾸러미(지금 꺼낼 꾸러미가 켜진다) · 가운데 작업 공간(블록이 하나씩 붙는다)
  *   · 아래 한 줄 안내(어느 꾸러미에서 무엇을 꺼내 어디에 붙이는지) · 묶음이 끝나면 "여기까지 따라 해요"
  *   · 끝나면 "오늘 내가 해낸 것".
+ * 맨 앞에는 '준비 걸음'이 온다 — 변수 만들기, 인공지능 블록 불러오기, 교구 연결처럼 꾸러미에 블록이 생기게 하는 일 (lib/prep.js).
  * 블록은 그림이 아니라 설계 결과 그대로다. 화면을 누르거나 → · 스페이스로 다음 블록, ← 이전, Esc 닫기.
  */
 
@@ -138,11 +140,61 @@ const CT_LINE = {
   인공지능: ['인공지능 블록을 썼어요', '인식한 결과로 움직여요'],
 };
 
+/**
+ * 준비 걸음 한 장 — 세 칸으로: ① 어느 꾸러미에서 무엇을 누르나 ② 무엇을 쓰거나 고르나 ③ 그러면 꾸러미에 생기는 블록.
+ * 도구의 화면을 베낀 그림이 아니라, 누를 곳만 알려 주는 그림이다. ③ 의 블록은 이 조립도에 실제로 쓰인 블록이다.
+ */
+function PrepStage({ platformKey, step, index, total }) {
+  const picking = step.kind === 'ai';
+  const allPicks = picking ? [...ENTRY_AI_ALL, ...step.picks.filter((x) => !ENTRY_AI_ALL.includes(x))] : [];
+  return (
+    <div className="fp-prep" style={{ '--c': step.color }}>
+      <p className="fp-kicker">블록을 붙이기 전에 · 준비 {index} / {total}</p>
+      <h2>{step.title}</h2>
+      <ol className="fp-prep-row">
+        <li style={{ '--i': 0 }}>
+          <span className="fp-prep-n">1</span>
+          <p className="fp-prep-t"><b>{step.where}</b> 꾸러미를 열고 눌러요</p>
+          <div className="fp-prep-art">
+            <span className="fp-prep-cat"><i />{step.where}</span>
+            <span className="fp-prep-btn">{step.press}<MousePointerClick className="fp-prep-tap" aria-hidden="true" /></span>
+          </div>
+        </li>
+        <li style={{ '--i': 1 }}>
+          <span className="fp-prep-n">2</span>
+          <p className="fp-prep-t">{step.kind === 'variable' ? '이름을 조립도와 똑같이 써요' : step.kind === 'connect' ? '교구를 고르고 연결해요' : picking ? '쓸 것을 골라 불러와요' : step.kind === 'model' ? '분류 이름을 만들고 학습시켜요' : '모델을 연결해요'}</p>
+          <div className="fp-prep-art">
+            {step.kind === 'variable' && step.names.slice(0, 4).map((name, k) => (
+              <span key={name} className="fp-prep-field" style={{ '--k': k }}><em>변수 이름</em><b style={{ '--len': [...name].length }}>{name}</b><Check className="w-4 h-4" strokeWidth={3} aria-hidden="true" /></span>
+            ))}
+            {step.kind === 'variable' && step.names.length > 4 && <span className="fp-prep-more">그리고 {step.names.slice(4).join(', ')}</span>}
+            {picking && <span className="fp-prep-picks">{allPicks.map((x) => <i key={x} className={step.picks.includes(x) ? 'on' : ''}>{step.picks.includes(x) && <Check className="w-3.5 h-3.5" strokeWidth={3} aria-hidden="true" />}{x}</i>)}</span>}
+            {(step.kind === 'model' || step.kind === 'ext') && step.names.slice(0, 3).map((name, k) => (
+              <span key={name} className="fp-prep-field" style={{ '--k': k }}><em>{step.kind === 'model' ? '분류 이름' : '이름'}</em><b style={{ '--len': [...name].length }}>{name}</b><Check className="w-4 h-4" strokeWidth={3} aria-hidden="true" /></span>
+            ))}
+            {(step.kind === 'model' || step.kind === 'ext') && step.names.length > 3 && <span className="fp-prep-more">그리고 {step.names.slice(3).join(', ')}</span>}
+            {step.kind === 'connect' && <span className="fp-prep-link"><i /><i /><i /><b>연결 성공</b></span>}
+          </div>
+        </li>
+        <li style={{ '--i': 2 }}>
+          <span className="fp-prep-n">3</span>
+          <p className="fp-prep-t">그러면 꾸러미에 <b>블록이 생겨요</b></p>
+          <div className="fp-prep-art fp-prep-blocks"><BlockCanvas platformKey={platformKey} blocks={step.sample} compact showCategory={false} animate={false} /></div>
+        </li>
+      </ol>
+      <p className="fp-prep-note">{step.note}</p>
+    </div>
+  );
+}
+
 export default function FollowPlayer({ platformKey, blocks, title = '', levelName = '', goal = '', concepts = [], tryThis = '', hardware = null, onClose }) {
   const steps = useMemo(() => followSteps(platformKey, blocks), [platformKey, blocks]);
   const rests = useMemo(() => restPoints(steps), [steps]);
-  const n = steps.length;
-  const [at, setAt] = useState(0); // 붙인 블록 수. 0 = 시작 전, n = 다 붙임, n+1 = 해낸 것
+  const preps = useMemo(() => prepSteps(platformKey, blocks, hardware), [platformKey, blocks, hardware]);
+  const P = preps.length;
+  const B = steps.length; // 붙일 블록 수
+  const n = P + B; // 준비 걸음 + 블록
+  const [at, setAt] = useState(0); // 지나온 걸음 수. 0 = 시작 전, 1..P = 준비, P+1..n = 블록, n+1 = 해낸 것
   const [auto, setAuto] = useState(false);
   const [rest, setRest] = useState(false); // 자동 재생이 쉬어 가는 중
   const [zoom, setZoom] = useState(1);
@@ -154,9 +206,11 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
   const plat = PLATFORMS[platformKey];
   const cats = useMemo(() => Object.entries(plat?.colors || {}).map(([key, c]) => ({ key, ...c })), [plat]);
   const used = useMemo(() => new Set(steps.map((s) => s.catKey)), [steps]);
-  const cur = at >= 1 && at <= n ? steps[at - 1] : null;
+  const prep = at >= 1 && at <= P ? preps[at - 1] : null;
+  const cur = at > P && at <= n ? steps[at - P - 1] : null;
   const done = at > n;
-  const tree = useMemo(() => takeTree(platformKey, blocks, Math.min(at, n)), [platformKey, blocks, at, n]);
+  const bAt = Math.max(0, Math.min(at - P, B)); // 붙인 블록 수
+  const tree = useMemo(() => takeTree(platformKey, blocks, bAt), [platformKey, blocks, bAt]);
   const drawer = useMemo(() => (cur ? [shell(cur.node)] : []), [cur]);
 
   const next = useCallback(() => { setRest(false); setAt((v) => Math.min(n + 1, v + 1)); }, [n]);
@@ -165,11 +219,12 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
   // 자동 재생 — 묶음이 끝나는 자리에서 멈춰 기다린다
   useEffect(() => {
     if (!auto || rest || at > n) return undefined;
-    if (at >= 1 && rests.has(at)) { setRest(true); return undefined; }
+    if (at > P && rests.has(at - P)) { setRest(true); return undefined; }
+    if (P > 0 && at === P) { const w = setTimeout(() => setRest(true), 6500); return () => clearTimeout(w); } // 준비가 끝나면 다 같이 확인하고 넘어간다
     if (at === n) { setAuto(false); return undefined; }
-    const t = setTimeout(() => setAt((v) => Math.min(n, v + 1)), at === 0 ? 700 : 2400);
+    const t = setTimeout(() => setAt((v) => Math.min(n, v + 1)), at === 0 ? 700 : at <= P ? 6500 : 2400);
     return () => clearTimeout(t);
-  }, [auto, rest, at, n, rests]);
+  }, [auto, rest, at, n, rests, P]);
 
   // 방금 붙인 블록이 화면 가운데로
   useEffect(() => {
@@ -179,17 +234,17 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
   }, [at, zoom]);
 
   // 커서가 꾸러미에서 블록을 꺼내 끌고 와 붙인다 — 영상의 "마우스를 따라" 그대로.
-  // 앞으로 한 칸 갈 때만, 넓은 화면에서만. 끌고 오는 동안 새 블록은 자리만 잡고 숨어 있다가 도착하면 '착' 붙는다.
+  // 앞으로 한 칸 갈 때만, 넓은 화면에서만. 끌고 오는 동안 새 블록은 자리만 잡고 숨어 있다가 도착하면 붙는다.
   useEffect(() => {
     const forward = at === lastAt.current + 1; lastAt.current = at;
-    if (!forward || at < 1 || at > n || reduced() || window.innerWidth < 760) { setCarry(''); return undefined; }
+    if (!forward || at <= P || at > n || reduced() || window.innerWidth < 760) { setCarry(''); setPos(null); return undefined; }
     const center = (el, dx = 0.5, dy = 0.5) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width * dx, y: r.top + r.height * dy }; };
     setCarry('pick');
     const t0 = setTimeout(() => { const li = root.current?.querySelector('.fp-side li.on'); if (li) setPos(center(li, 0.55, 0.6)); }, 30);
     const t1 = setTimeout(() => { const el = stage.current?.querySelector('.bk-now'); if (el) { const r = el.getBoundingClientRect(); setPos({ x: r.left + 26, y: r.top + r.height * 0.55 }); } setCarry('drag'); }, 520);
     const t2 = setTimeout(() => setCarry(''), 1060);
     return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); };
-  }, [at, n]);
+  }, [at, n, P]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -219,7 +274,7 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
         <p className="fp-side-h">블록 꾸러미</p>
         <ul>
           {cats.map((c) => (
-            <li key={c.key} className={`${cur?.catKey === c.key ? 'on' : ''} ${used.has(c.key) ? '' : 'off'}`} style={{ '--c': c.fill }}><i />{c.label}</li>
+            <li key={c.key} className={`${(cur || prep)?.catKey === c.key ? 'on' : ''} ${used.has(c.key) || preps.some((x) => x.catKey === c.key) ? '' : 'off'}`} style={{ '--c': c.fill }}><i />{c.label}</li>
           ))}
         </ul>
         <div className="fp-drawer">
@@ -249,22 +304,26 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
                   <p className="fp-kicker">{plat?.tool}으로 만드는 {hardware?.name || ''}</p>
                   <h2>화면을 따라<br /><mark>블록을 붙여요</mark></h2>
                   {goal && <p className="fp-goal">{goal}</p>}
-                  <p className="fp-hint">블록 {n}개 · 화면을 누르면 시작해요</p>
+                  <p className="fp-hint">{P > 0 ? `준비 ${P}가지 · ` : ''}블록 {B}개 · 화면을 누르면 시작해요</p>
                 </div>
+              ) : prep ? (
+                <PrepStage key={at} platformKey={platformKey} step={prep} index={at} total={P} />
               ) : (
                 <div className="fp-canvas" style={{ zoom }}><BlockCanvas platformKey={platformKey} blocks={tree} showCategory={false} animate={false} /></div>
               )}
-              {rest && <span className="fp-rest">여기까지 따라 해요 · 화면을 누르면 계속</span>}
+              {rest && <span className="fp-rest">{at === P && P > 0 ? '준비 끝! 다 됐으면 화면을 눌러요' : '여기까지 따라 해요 · 화면을 누르면 계속'}</span>}
               {at === n && !rest && <span className="fp-rest ok">다 붙였어요! · 화면을 누르면 마무리</span>}
             </div>
             <footer className="fp-bar">
               <button type="button" className="fp-nav" onClick={prev} disabled={at === 0} aria-label="이전 블록"><ChevronLeft className="w-5 h-5" /></button>
               <p className="fp-say" aria-live="polite">
-                {cur
+                {prep
+                  ? <><i style={{ background: prep.color }} /><span><b className="fp-cat" style={{ color: prep.color }}>{prep.where}</b> 꾸러미에서 <b>「{prep.press}」</b>{prep.kind === 'connect' ? '를 눌러 교구를 연결해요' : prep.kind === 'variable' ? <>를 눌러 변수 <b>{prep.names.map((x) => `「${x}」`).join(', ')}</b>{prep.names.length > 1 ? '를 하나씩' : '를'} 만들어요</> : <>를 눌러요. {prep.write}</>}</span></>
+                  : cur
                   ? <><i style={{ background: cur.color }} /><span><b style={{ color: cur.color === '#64748b' ? '#fff' : undefined }} className="fp-cat">{cur.cat || '블록'}</b> 꾸러미에서 <b>「{short(cur.text, 30)}」</b> 블록을 꺼내 {guide}</span></>
                   : <><i style={{ background: '#a3e635' }} /><span>{plat?.tool}을 열고 새 작품을 준비해요. 준비되면 화면을 눌러요.</span></>}
               </p>
-              <span className="fp-count">블록 {Math.min(at, n)} / {n}</span>
+              <span className="fp-count">{prep ? `준비 ${at} / ${P}` : `블록 ${bAt} / ${B}`}</span>
               <button type="button" className="fp-nav go" onClick={next} aria-label="다음 블록"><ChevronRight className="w-5 h-5" /></button>
             </footer>
             <div className="fp-progress" aria-hidden="true"><i style={{ width: `${(Math.min(at, n) / Math.max(1, n)) * 100}%` }} /></div>
@@ -275,7 +334,7 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
             <h2>오늘 <mark>내가 해낸 것</mark></h2>
             {goal && <p className="fp-goal">{goal}</p>}
             <ul className="fp-wins">
-              <li style={{ '--i': 0 }}><span><Check className="w-5 h-5" strokeWidth={3} /></span><div><b>블록 {n}개를 붙였어요</b><em>{plat?.tool}에 실제로 있는 블록만 썼어요</em></div></li>
+              <li style={{ '--i': 0 }}><span><Check className="w-5 h-5" strokeWidth={3} /></span><div><b>블록 {B}개를 붙였어요</b><em>{plat?.tool}에 실제로 있는 블록만 썼어요</em></div></li>
               {lines.map(([a, b], i) => <li key={a} style={{ '--i': i + 1 }}><span><Check className="w-5 h-5" strokeWidth={3} /></span><div><b>{a}</b>{b && <em>{b}</em>}</div></li>)}
             </ul>
             {tryThis && <p className="fp-more"><b>한 걸음 더</b>{tryThis}</p>}
@@ -286,7 +345,7 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
           </div>
         )}
       </section>
-      {pos && !done && at >= 1 && (
+      {pos && !done && at > P && (
         <div className={`fp-cursor ${carry}`} style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }} aria-hidden="true">
           <svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 3l14 8.2-6.2 1.5L9.6 19 5 3z" fill="#0b1220" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" /></svg>
           {cur && <span style={{ background: cur.color }}>{short(cur.text, 16)}</span>}

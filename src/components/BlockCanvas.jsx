@@ -43,15 +43,14 @@ function Block({ platformKey, node, showCategory, isLast, delay = 0 }) {
   const tag = showCategory && catLabel ? <span className="bk-tag">{catLabel}</span> : null;
   const ai = def.cat === 'ai' ? ' bk-ai' : ''; // 인공지능 꾸러미 블록 (첫 화면에서 돋보이게)
   const now = (node._now ? ' bk-now' : '') + ai; // 따라 조립에서 방금 붙인 블록
-  const chak = node._now ? <span className="bk-chak" aria-hidden="true">착!</span> : null;
 
-  if (def.shape === 'value') return <span className={`bk-value${now}`} style={style}>{content}{chak}</span>;
-  if (def.shape === 'boolean') return <span className={`bk-bool${now}`} style={style}>{content}{chak}</span>;
+  if (def.shape === 'value') return <span className={`bk-value${now}`} style={style}>{content}</span>;
+  if (def.shape === 'boolean') return <span className={`bk-bool${now}`} style={style}>{content}</span>;
 
   if (def.shape === 'hat') {
     return (
       <div className="bk-c" style={style}>
-        <div className={`bk-block bk-hat${now}`} style={style}>{tag}{content}{chak}</div>
+        <div className={`bk-block bk-hat${now}`} style={style}>{tag}{content}</div>
         <Arm platformKey={platformKey} blocks={node.children} showCategory={showCategory} hat />
       </div>
     );
@@ -59,7 +58,7 @@ function Block({ platformKey, node, showCategory, isLast, delay = 0 }) {
   if (def.shape === 'c' || def.shape === 'c_else') {
     return (
       <div className={`bk-c ${isLast ? 'bk-cap-end' : ''}`} style={style}>
-        <div className={`bk-block${now}`} style={style}>{tag}{content}{chak}</div>
+        <div className={`bk-block${now}`} style={style}>{tag}{content}</div>
         <Arm platformKey={platformKey} blocks={node.children} showCategory={showCategory} />
         {def.shape === 'c_else' && (
           <>
@@ -71,7 +70,7 @@ function Block({ platformKey, node, showCategory, isLast, delay = 0 }) {
       </div>
     );
   }
-  return <div className={`bk-block ${isLast ? 'bk-cap-end' : ''}${now}`} style={style} data-text>{tag}{content}{chak}</div>;
+  return <div className={`bk-block ${isLast ? 'bk-cap-end' : ''}${now}`} style={style} data-text>{tag}{content}</div>;
 }
 
 function Arm({ platformKey, blocks, showCategory, hat }) {
@@ -79,7 +78,7 @@ function Arm({ platformKey, blocks, showCategory, hat }) {
     <div className="bk-arm">
       <div className="bk-armbar" />
       <div className="bk-inner">
-        {blocks && blocks.length ? <Stack platformKey={platformKey} blocks={blocks} showCategory={showCategory} /> : <span className="bk-inner-empty">{hat ? '여기에 블록을 넣어요' : '(비어 있음)'}</span>}
+        {blocks && blocks.length ? <Stack platformKey={platformKey} blocks={blocks} showCategory={showCategory} /> : <span className="bk-inner-empty" aria-label="비어 있는 칸">{hat ? '여기에 블록을 넣어요' : ''}</span>}
       </div>
     </div>
   );
