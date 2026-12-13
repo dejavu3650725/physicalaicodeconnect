@@ -9,6 +9,7 @@ import ShareBar from './ShareBar.jsx';
 import { blockCaption, compileTree, countBlocks, getBlockDef, PLATFORMS } from '../blocks/engine.js';
 import { LEVELS } from '../data/hardware.js';
 import { prepSteps, prepLine } from '../lib/prep.js';
+import { CtStrip, CtWatch } from './CtElements.jsx';
 import { toGroundTest, GROUND_LEGEND } from '../lib/groundTest.js';
 import { normalizeTree } from '../blocks/engine.js';
 import { STAGES, hintsFor, warmupFor, ALGORITHM_PATTERN, ROLES } from '../lib/knowledge.js';
@@ -214,7 +215,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
           <div className="card p-5 md:p-6 bg-[#f6fbea] border-lime-200">
             <h3 className="font-extrabold text-lime-900 flex items-center gap-2 mb-2"><MessageSquareText className="w-5 h-5 text-lime-600" /> 선생님의 사고력 쏙쏙 해설</h3>
             <p key={level} className="text-[15px] leading-relaxed text-lime-950 fade-up"><Rich text={lv.explanation} /></p>
-            {lv.ctConcepts?.length ? <div className="mt-3 flex flex-wrap gap-1.5">{lv.ctConcepts.map((c, i) => <span key={i} className="chip bg-white border-lime-300 text-lime-800">CT · {c}</span>)}</div> : null}
+            <CtStrip platformKey={platformKey} blocks={shown} />
             {lv.tryThis ? <div className="mt-4 flex gap-2 items-start text-sm bg-white/80 rounded-xl p-3 border border-lime-200"><Lightbulb className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" /><span><b>도전!</b> {lv.tryThis}</span></div> : null}
           </div>
           {result.variables?.length ? (
@@ -235,7 +236,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
       </div>
 
       {/* 수업 흐름 — 교육청 피지컬 AI 설계 원리 기반 */}
-      <div id="sec-plan" className={`scroll-mt-36 ${off('plan')}`}><LessonPlan hardware={hardware} level={level} plan={result.lessonPlan} pending={result.planPending} failed={result.planFailed} /></div>
+      <div id="sec-plan" className={`scroll-mt-36 space-y-5 ${off('plan')}`}><CtWatch platformKey={platformKey} blocks={shown} /><LessonPlan hardware={hardware} level={level} plan={result.lessonPlan} pending={result.planPending} failed={result.planFailed} /></div>
 
       {/* 피드백 */}
       {onFeedback && (

@@ -5,6 +5,8 @@ import BlockCanvas from './BlockCanvas.jsx';
 import KitIcon from './KitIcon.jsx';
 import { getBlockDef, PLATFORMS } from '../blocks/engine.js';
 import { prepSteps, ENTRY_AI_ALL } from '../lib/prep.js';
+import { detectThinking, thColor, thOf } from '../lib/thinking.js';
+import { CtTile } from './CtElements.jsx';
 
 /**
  * 따라 조립 — 교실 큰 화면에 띄워 놓고 한 블록씩 같이 붙이는 화면.
@@ -264,7 +266,9 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
         : cur.where === 'else' ? <><b>「{short(cur.anchor)}」</b>의 <b>아니면</b> 칸에 넣어요</>
           : cur.where === 'slot' ? <><b>「{short(cur.anchor)}」</b>의 <b>{cur.hex ? '육각형 칸' : '동그란 칸'}</b>에 쏙 끼워요</>
           : <><b>「{short(cur.anchor)}」</b> 아래에 붙여요</>;
-  const lines = (concepts || []).map((c) => CT_LINE[c] || [`${c}을(를) 써 봤어요`, '']).slice(0, 4);
+  // 오늘 쓴 사고 — 조립도에서 가려낸 요소 가운데 두드러진 넷. 가려낸 것이 없으면 설계가 적어 준 개념 낱말을 쓴다.
+  const thinks = useMemo(() => detectThinking(platformKey, blocks).slice(0, 4), [platformKey, blocks]);
+  const lines = thinks.length ? [] : (concepts || []).map((c) => CT_LINE[c] || [`${c}을(를) 써 봤어요`, '']).slice(0, 4);
 
   // 카드 안에서 열려도 화면 전체를 덮도록 body 에 직접 붙인다 (조상에 transform 이 있으면 fixed 가 갇힌다)
   return createPortal(
@@ -333,8 +337,18 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
             <p className="fp-kicker">{levelName}{title ? ` · ${title}` : ''}</p>
             <h2>오늘 <mark>내가 해낸 것</mark></h2>
             {goal && <p className="fp-goal">{goal}</p>}
+            {thinks.length > 0 && (
+              <>
+                <p className="fp-think-h">오늘 쓴 사고</p>
+                <ul className="fp-thinks">
+                  {thinks.map((x, i) => { const d = thOf(x.k); return (
+                    <li key={x.k} style={{ '--i': i, '--c': thColor(x.k) }}><CtTile k={x.k} size="lg" /><div><b>{d.kid}</b><em>{d.ko} · {x.why}</em></div></li>
+                  ); })}
+                </ul>
+              </>
+            )}
             <ul className="fp-wins">
-              <li style={{ '--i': 0 }}><span><Check className="w-5 h-5" strokeWidth={3} /></span><div><b>블록 {B}개를 붙였어요</b><em>{plat?.tool}에 실제로 있는 블록만 썼어요</em></div></li>
+              <li style={{ '--i': thinks.length }}><span><Check className="w-5 h-5" strokeWidth={3} /></span><div><b>블록 {B}개를 붙였어요</b><em>{plat?.tool}에 실제로 있는 블록만 썼어요</em></div></li>
               {lines.map(([a, b], i) => <li key={a} style={{ '--i': i + 1 }}><span><Check className="w-5 h-5" strokeWidth={3} /></span><div><b>{a}</b>{b && <em>{b}</em>}</div></li>)}
             </ul>
             {tryThis && <p className="fp-more"><b>한 걸음 더</b>{tryThis}</p>}

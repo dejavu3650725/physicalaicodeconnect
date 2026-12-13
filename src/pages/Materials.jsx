@@ -2,6 +2,8 @@ import React from 'react';
 import { BookOpen, Download, FileText, Presentation, Users, Cpu, ArrowRight, Accessibility } from 'lucide-react';
 import { COURSES } from '../data/materials.js';
 import { href } from '../lib/router.js';
+import { CtTable } from '../components/CtElements.jsx';
+import { TH_NOTE, TH_REFS } from '../lib/thinking.js';
 
 function FileRow({ item }) {
   const I = item.ext === 'pdf' ? FileText : Presentation;
@@ -31,6 +33,14 @@ export default function Materials() {
             {COURSES.map((c) => <a key={c.key} href={`#${c.key}`} onClick={(e) => { e.preventDefault(); document.getElementById(c.key)?.scrollIntoView({ behavior: 'smooth' }); }} className="btn btn-glass text-sm">{c.no} · {c.title} <ArrowRight className="w-4 h-4" /></a>)}
           </div>
         </div>
+      </section>
+
+      <section id="thinking" className="scroll-mt-24">
+        <span className="eyebrow">수업 설계의 눈</span>
+        <h2 className="text-3xl md:text-4xl font-black tracking-tight mt-2">코드 커넥트 사고 지도</h2>
+        <p className="mt-3 text-slate-600 leading-relaxed max-w-3xl break-keep">AI가 블록을 짜 주는 시대에 아이는 무엇을 배울까요. 피지컬 AI는 감지하고, 판단하고, 움직입니다. 코드 커넥트는 조립도를 읽어 그 흐름에서 어떤 사고가 쓰였는지 보여 줍니다. 칸을 누르면 뜻과 수업에서 물어볼 질문이 나와요.</p>
+        <div className="mt-6"><CtTable /></div>
+        <p className="mt-4 text-xs text-slate-500 break-keep">{TH_NOTE} 조립도의 블록만 보고 가려낼 수 있는 열아홉 가지를 네 영역으로 묶었습니다. 참고한 연구: {TH_REFS}</p>
       </section>
 
       {COURSES.map((c) => (
