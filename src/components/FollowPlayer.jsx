@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, ChevronRight, Maximize, MousePointerClick, Pause, Play, RotateCcw, X, ZoomIn } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Maximize, MousePointerClick, Pause, Play, X, ZoomIn } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
 import KitIcon from './KitIcon.jsx';
-import { getBlockDef, PLATFORMS } from '../blocks/engine.js';
+import { PLATFORMS } from '../blocks/engine.js';
+import { followSteps, takeTree, usedCats, shell } from '../lib/steps.js';
+import LearnFlow from './Learn.jsx';
 import { prepSteps, ENTRY_AI_ALL } from '../lib/prep.js';
-import { detectThinking, thColor, thOf } from '../lib/thinking.js';
-import { CtTile } from './CtElements.jsx';
+import { detectThinking } from '../lib/thinking.js';
 
 /**
  * 따라 조립 — 교실 큰 화면에 띄워 놓고 한 블록씩 같이 붙이는 화면.
@@ -22,101 +23,8 @@ const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion:
 const clean = (s) => { let t = String(s || '').replace(/▼/g, ''); for (let k = 0; k < 4; k += 1) t = t.replace(/\(([^()]*)\)/g, '$1'); return t.replace(/\s+/g, ' ').trim(); };
 const short = (s, n = 22) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-const slotKeys = (def) => (def?.tpl?.match(/%([A-Z_0-9]+)/g) || []).map((k) => k.slice(1));
-/** 칸에 끼운 블록을 뺀 껍데기 (꺼낸 블록 칸·빈 칸 표시용) */
-const shell = (b) => ({ ...b, params: Object.fromEntries(Object.entries(b.params || {}).map(([k, v]) => [k, v && typeof v === 'object' ? undefined : v])), children: undefined, elseChildren: undefined, _now: false });
-
-/** 블록 한 개의 이름 — 칸에 끼운 블록은 빈 칸 기호(육각형 ◇ · 동그라미 ○)로 */
-function plain(platformKey, b) {
-  const def = getBlockDef(platformKey, b.type);
-  if (!def) return b.type;
-  const t = def.tpl.replace(/%([A-Z_0-9]+)/g, (_, key) => {
-    const pdef = def.params?.[key]; const v = b.params?.[key];
-    if (!pdef) return '';
-    if (pdef.kind === 'dropdown') return (pdef.options?.find((o) => o[1] === v) || [v ?? pdef.def])[0];
-    if (v && typeof v === 'object') return pdef.kind === 'boolean' || getBlockDef(platformKey, v.type)?.shape === 'boolean' ? '◇' : '○';
-    if (pdef.kind === 'boolean') return '◇';
-    return String(v ?? pdef.def ?? '○');
-  });
-  return t.replace(/▼/g, '').replace(/\s+/g, ' ').trim();
-}
-
-/**
- * 조립도 → 붙이는 순서. 문장 블록을 붙인 다음, 그 블록의 칸에 끼우는 블록(판단·계산·자료·센서 값)도 한 걸음씩.
- * 그래야 아이들이 "이 육각형은 판단 꾸러미, 이 동그라미는 자료 꾸러미"를 색으로 짝지을 수 있다.
- */
-export function followSteps(platformKey, blocks) {
-  const colors = PLATFORMS[platformKey]?.colors || {};
-  const out = [];
-  const meta = (b) => { const def = getBlockDef(platformKey, b.type); return { def, cat: colors[def?.cat]?.label || '', catKey: def?.cat || '', color: colors[def?.cat]?.fill || '#64748b', shape: def?.shape || 'stack' }; };
-  const slots = (b, depth) => {
-    const def = getBlockDef(platformKey, b.type);
-    for (const key of slotKeys(def)) {
-      const v = b.params?.[key];
-      if (!v || typeof v !== 'object') continue;
-      const m = meta(v);
-      out.push({ depth, text: plain(platformKey, v), ...m, node: v, where: 'slot', hex: m.shape === 'boolean', anchor: plain(platformKey, b) });
-      slots(v, depth);
-    }
-  };
-  const walk = (list, depth, parent, branch) => {
-    (list || []).forEach((b, i) => {
-      const prev = i > 0 ? list[i - 1] : null;
-      out.push({
-        depth, text: plain(platformKey, b), ...meta(b), node: b,
-        where: !parent ? 'top' : i === 0 ? (branch === 'else' ? 'else' : 'in') : 'under',
-        anchor: !parent ? '' : i === 0 ? plain(platformKey, parent) : plain(platformKey, prev),
-      });
-      slots(b, depth);
-      if (b.children?.length) walk(b.children, depth + 1, b, 'in');
-      if (b.elseChildren?.length) walk(b.elseChildren, depth + 1, b, 'else');
-    });
-  };
-  walk(blocks, 0, null, '');
-  return out;
-}
-
-/** 처음 count 걸음만 남긴 조립도 (아직 안 끼운 칸은 비워 둔다). 마지막에 붙인 블록에 _now 표시 */
-export function takeTree(platformKey, blocks, count) {
-  const st = { i: 0 };
-  const fill = (b) => {
-    const def = getBlockDef(platformKey, b.type);
-    const params = { ...(b.params || {}) };
-    for (const key of slotKeys(def)) {
-      const v = params[key];
-      if (!v || typeof v !== 'object') continue;
-      if (st.i >= count) { params[key] = undefined; continue; }
-      st.i += 1;
-      const now = st.i === count;
-      params[key] = { ...v, _now: now, params: fill(v) };
-    }
-    return params;
-  };
-  const walk = (list) => {
-    const out = [];
-    for (const b of list || []) {
-      if (st.i >= count) break;
-      st.i += 1;
-      const copy = { ...b, _now: st.i === count };
-      copy.params = fill(b);
-      if (b.children) copy.children = walk(b.children);
-      if (b.elseChildren) copy.elseChildren = walk(b.elseChildren);
-      out.push(copy);
-    }
-    return out;
-  };
-  return walk(blocks);
-}
-
-/** 이 조립도에 쓰인 꾸러미와 개수 (칸에 끼운 블록까지) — 색 짝짓기 표시용 */
-export function usedCats(platformKey, blocks) {
-  const colors = PLATFORMS[platformKey]?.colors || {};
-  const count = {};
-  followSteps(platformKey, blocks).forEach((s) => { if (s.catKey) count[s.catKey] = (count[s.catKey] || 0) + 1; });
-  return Object.keys(colors).filter((k) => count[k]).map((k) => ({ key: k, label: colors[k].label, fill: colors[k].fill, n: count[k] }));
-}
-
 /** 꾸러미 색 짝짓기 줄 */
+export { followSteps, takeTree, usedCats };
 export function CatLegend({ platformKey, blocks, className = '' }) {
   const cats = useMemo(() => usedCats(platformKey, blocks), [platformKey, blocks]);
   return (
@@ -189,14 +97,15 @@ function PrepStage({ platformKey, step, index, total }) {
   );
 }
 
-export default function FollowPlayer({ platformKey, blocks, title = '', levelName = '', goal = '', concepts = [], tryThis = '', hardware = null, onClose }) {
+export default function FollowPlayer({ platformKey, blocks, title = '', levelName = '', goal = '', concepts = [], tryThis = '', hardware = null, startAt = '', onClose }) {
   const steps = useMemo(() => followSteps(platformKey, blocks), [platformKey, blocks]);
   const rests = useMemo(() => restPoints(steps), [steps]);
   const preps = useMemo(() => prepSteps(platformKey, blocks, hardware), [platformKey, blocks, hardware]);
   const P = preps.length;
   const B = steps.length; // 붙일 블록 수
   const n = P + B; // 준비 걸음 + 블록
-  const [at, setAt] = useState(0); // 지나온 걸음 수. 0 = 시작 전, 1..P = 준비, P+1..n = 블록, n+1 = 해낸 것
+  const [startDone, setStartDone] = useState(startAt === 'quiz'); // 도전 과제로 바로 들어왔는가
+  const [at, setAt] = useState(startAt === 'quiz' ? n + 1 : 0); // 지나온 걸음 수. 0 = 시작 전, 1..P = 준비, P+1..n = 블록, n+1 = 해낸 것
   const [auto, setAuto] = useState(false);
   const [rest, setRest] = useState(false); // 자동 재생이 쉬어 가는 중
   const [zoom, setZoom] = useState(1);
@@ -251,6 +160,8 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') { onClose?.(); return; }
+      if (e.target instanceof HTMLElement && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+      if (root.current?.querySelector('.ln-quiz, .ln-fix, .ln-run, .ln-sheet-wrap')) return; // 스스로 배우기 화면에서는 단추로만 움직인다
       if (e.target instanceof HTMLElement && ['BUTTON', 'INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) && e.key === ' ') return;
       if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next(); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
@@ -333,30 +244,8 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
             <div className="fp-progress" aria-hidden="true"><i style={{ width: `${(Math.min(at, n) / Math.max(1, n)) * 100}%` }} /></div>
           </>
         ) : (
-          <div className="fp-done">
-            <p className="fp-kicker">{levelName}{title ? ` · ${title}` : ''}</p>
-            <h2>오늘 <mark>내가 해낸 것</mark></h2>
-            {goal && <p className="fp-goal">{goal}</p>}
-            {thinks.length > 0 && (
-              <>
-                <p className="fp-think-h">오늘 쓴 사고</p>
-                <ul className="fp-thinks">
-                  {thinks.map((x, i) => { const d = thOf(x.k); return (
-                    <li key={x.k} style={{ '--i': i, '--c': thColor(x.k) }}><CtTile k={x.k} size="lg" /><div><b>{d.kid}</b><em>{d.ko} · {x.why}</em></div></li>
-                  ); })}
-                </ul>
-              </>
-            )}
-            <ul className="fp-wins">
-              <li style={{ '--i': thinks.length }}><span><Check className="w-5 h-5" strokeWidth={3} /></span><div><b>블록 {B}개를 붙였어요</b><em>{plat?.tool}에 실제로 있는 블록만 썼어요</em></div></li>
-              {lines.map(([a, b], i) => <li key={a} style={{ '--i': i + 1 }}><span><Check className="w-5 h-5" strokeWidth={3} /></span><div><b>{a}</b>{b && <em>{b}</em>}</div></li>)}
-            </ul>
-            {tryThis && <p className="fp-more"><b>한 걸음 더</b>{tryThis}</p>}
-            <div className="fp-done-btns">
-              <button type="button" onClick={() => { setAuto(false); setAt(0); }}><RotateCcw className="w-4 h-4" /> 처음부터 다시</button>
-              <button type="button" className="go" onClick={onClose}>조립도로 돌아가기</button>
-            </div>
-          </div>
+          <LearnFlow key={startDone ? 'quiz' : 'flow'} platformKey={platformKey} blocks={blocks} title={title} levelName={levelName} goal={goal} tryThis={tryThis} hardware={hardware} thinks={thinks} lines={lines} blockCount={B}
+            start={startDone ? 'wins' : 'predict'} onRestart={() => { setAuto(false); setStartDone(false); setAt(0); }} onClose={onClose} />
         )}
       </section>
       {pos && !done && at > P && (

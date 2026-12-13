@@ -41,7 +41,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
   // 휴대폰: 한 번에 한 구역만(아래 탭 바로 전환) · PC: 전부 펼치고 탭은 바로가기
   const [section, setSection] = useState('block');
   const [big, setBig] = useState(false); // 수업용 크게 보기(프로젝터)
-  const [follow, setFollow] = useState(false); // 따라 조립 — 큰 화면에서 한 블록씩
+  const [follow, setFollow] = useState(''); // '' | 'play'(따라 조립) | 'quiz'(스스로 도전)
   const barRef = useRef(null);
   const SECTIONS = [
     { key: 'block', label: '블록', icon: Layers },
@@ -163,7 +163,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
         <span className="lg:hidden ml-auto text-xs font-bold text-slate-600 truncate">{SECTIONS.find((x) => x.key === section)?.label}</span>
       </div>
 
-      {follow && <FollowPlayer platformKey={platformKey} blocks={shown} title={result.title} levelName={LEVELS.find((x) => x.key === level)?.name || ''} goal={lv.goal} concepts={lv.ctConcepts} tryThis={lv.tryThis} hardware={hardware} onClose={() => setFollow(false)} />}
+      {follow && <FollowPlayer key={follow} startAt={follow} platformKey={platformKey} blocks={shown} title={result.title} levelName={LEVELS.find((x) => x.key === level)?.name || ''} goal={lv.goal} concepts={lv.ctConcepts} tryThis={lv.tryThis} hardware={hardware} onClose={() => setFollow('')} />}
       <div className="result-grid grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* 블록/코드 */}
         <BigPortal on={big}>
@@ -176,7 +176,8 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
               <button className={view === 'code' ? 'on' : ''} onClick={() => setView('code')}><Code2 className="w-4 h-4 inline -mt-0.5" /> 텍스트 코드</button>
             </div>
             {big && <div className="seg">{LEVELS.map((x) => <button key={x.key} className={level === x.key ? 'on' : ''} onClick={() => setLevel(x.key)}><LevelBars level={x.key} size={13} /> {x.name}</button>)}</div>}
-            <button onClick={() => setFollow(true)} className="btn btn-dark !py-2 !px-3.5 text-sm no-print" title="교실 큰 화면에 띄우고 한 블록씩 같이 붙여요"><Play className="w-4 h-4" /> 따라 조립</button>
+            <button onClick={() => setFollow('play')} className="btn btn-dark !py-2 !px-3.5 text-sm no-print" title="한 블록씩 따라 붙이고, 돌려 보고, 스스로 고쳐요"><Play className="w-4 h-4" /> 따라 조립</button>
+            <button onClick={() => setFollow('quiz')} className="btn btn-ghost !py-2 !px-3.5 text-sm no-print" title="빈칸 · 틀린 블록 찾기 · 순서 맞추기 — 혼자서 풀고 바로 확인해요"><Puzzle className="w-4 h-4" /> 스스로 도전</button>
             {big
               ? <button onClick={() => setBig(false)} className="big-close no-print" title="닫기 (Esc)"><Minimize2 className="w-4 h-4" /> 원래 크기로</button>
               : <button onClick={() => setBig(true)} className="chip hover:bg-slate-200 no-print" title="프로젝터·전자칠판용 큰 화면 (Esc로 닫기)"><Maximize2 className="w-3.5 h-3.5" /> 크게 보기</button>}

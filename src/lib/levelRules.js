@@ -46,6 +46,27 @@ export function profileTree(platformKey, blocks) {
   return p;
 }
 
+// ---------- 인공지능이 틀릴 때를 생각했나 ----------
+const AI_CHECK = new Set(['ai_is_recognized', 'ai_model_confidence', 'ai_confidence']);
+/** 인공지능 블록을 쓴 조립도에 "못 알아봤을 때 / 자신 없을 때"의 갈래가 있는가. 인공지능을 안 썼으면 null. */
+export function hasAiFallback(platformKey, blocks) {
+  let ai = false, ok = false;
+  const hasAI = (b) => !!b && typeof b === 'object' && (isAI(getBlockDef(platformKey, b.type)) || Object.values(b.params || {}).some((v) => v && typeof v === 'object' && v.type && hasAI(v)));
+  const walk = (list) => {
+    for (const b of list || []) {
+      const d = getBlockDef(platformKey, b.type);
+      if (d) {
+        if (isAI(d)) ai = true;
+        if (AI_CHECK.has(d.id) || (/not$/.test(d.id) && hasAI(b)) || (d.shape === 'c_else' && hasAI(b.params?.COND) && (b.elseChildren || []).length > 0)) ok = true;
+      }
+      for (const v of Object.values(b.params || {})) if (v && typeof v === 'object' && v.type) walk([v]);
+      walk(b.children); walk(b.elseChildren);
+    }
+  };
+  walk(blocks);
+  return ai ? ok : null;
+}
+
 const platformHasAI = (platformKey) => PLATFORMS[platformKey].blocks.some((b) => b.aiOnly || b.cat === 'ai');
 
 /**
@@ -88,6 +109,7 @@ export function checkLevels(platformKey, levels) {
   if (a.total < s.total - 3) out.advanced.hard.push(`심화 단계 블록 수(${a.total})가 기본(${s.total})보다 눈에 띄게 적습니다. 12~24개로 확장하세요.`);
   else if (a.total < 10) out.advanced.soft.push('심화 단계 블록이 10개 미만으로 단순합니다.');
   if (a.loop < 1) out.advanced.soft.push('반복 블록이 없습니다.');
+  if (hasAiFallback(platformKey, levels.advanced?.blocks || []) === false) out.advanced.soft.push('인공지능이 못 알아보거나 틀릴 때의 갈래가 없습니다(권장: 인식이 안 되면 멈추기·알리기).');
 
   for (const k of Object.keys(out)) { out[k].profile = P[k]; out[k].ok = out[k].hard.length === 0; }
   out.ok = out.basic.ok && out.standard.ok && out.advanced.ok;
