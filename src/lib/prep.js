@@ -37,7 +37,7 @@ function entryAiPick(b, def) {
   if (id.startsWith('ai_face_')) return '얼굴 인식';
   const model = def.params?.MODEL;
   if (model?.kind === 'dropdown') {
-    const label = (model.options.find((o) => o[1] === b.params?.MODEL) || model.options[0])[0];
+    const label = { pose: '사람', face: '얼굴', hand: '손', object: '사물' }[b.params?.MODEL ?? model.def] || '손';
     return `${label} 인식`;
   }
   return null; // 비디오 화면 보이기 같은 블록은 어느 인식 묶음에나 들어 있다

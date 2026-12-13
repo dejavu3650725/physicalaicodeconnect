@@ -106,6 +106,7 @@ function Caption({ platformKey, def, node }) {
         const v = node.params?.[key];
         if (pdef.kind === 'dropdown') {
           const opt = (pdef.options || []).find((o) => o[1] === v);
+          if (pdef.fixed) return <span key={i}>{opt ? opt[0] : String(v ?? pdef.def)}</span>; // 실제 블록에서는 글자인 자리
           return <span key={i} className="bk-dd">{opt ? opt[0] : String(v ?? pdef.def)}</span>;
         }
         if (pdef.kind === 'variable') return <span key={i} className="bk-var">{String(v ?? pdef.def)}</span>;

@@ -1,6 +1,8 @@
 // ============================================================
 // 엔트리(Entry) 공통 블록 카탈로그 — 시작/흐름/판단/계산/자료/생김새/인공지능
 // 캡션은 실제 엔트리 화면 표기를 따른다. (▼ = 드롭다운)
+// 2026-12 엔트리 공개 소스(entrylabs/entryjs)의 한국어 문구·보기와 기계 대조함 — scripts/verify-blocks 참고.
+//   fixed: true 는 실제 블록에서는 고르는 칸이 아니라 글자인 자리 (예: '손 인식 시작하기'의 '손')
 // code.entryPy : 엔트리 파이썬(텍스트 코딩 모드) 문법
 // code.py      : 일반 파이썬(roboid/CodingRider 등 독립 실행) 문법
 // ============================================================
@@ -20,7 +22,8 @@ export const ENTRY_COLORS = {
   expansion:{ fill: '#ef6d6d', dark: '#c63f3f', label: '확장' },
 };
 
-const OPS = [['=', 'EQUAL', '=='], ['>', 'GREATER', '>'], ['<', 'LESS', '<'], ['≥', 'GREATER_OR_EQUAL', '>='], ['≤', 'LESS_OR_EQUAL', '<='], ['≠', 'NOT_EQUAL', '!=']];
+// 엔트리 화면의 순서와 표기 그대로 (≠ 가 아니라 != 로 보인다)
+const OPS = [['=', 'EQUAL', '=='], ['!=', 'NOT_EQUAL', '!='], ['>', 'GREATER', '>'], ['<', 'LESS', '<'], ['≥', 'GREATER_OR_EQUAL', '>='], ['≤', 'LESS_OR_EQUAL', '<=']];
 const KEYS = [['q','q'],['w','w'],['e','e'],['r','r'],['a','a'],['s','s'],['d','d'],['스페이스','space'],['위쪽 화살표','up'],['아래쪽 화살표','down'],['왼쪽 화살표','left'],['오른쪽 화살표','right'],['엔터','enter'],['1','1'],['2','2'],['3','3']];
 
 // 파이썬 들여쓰기 유틸: 컴파일러가 ${BODY}/${ELSE}를 채울 때 사용
@@ -47,7 +50,7 @@ export const ENTRY_COMMON_BLOCKS = [
   { id: 'repeat_inf', cat: 'flow', shape: 'c', tpl: '계속 반복하기', params: {},
     code: { entryPy: 'while True:\n${BODY}', py: 'while True:\n${BODY}' } },
   { id: 'repeat_while_true', cat: 'flow', shape: 'c', tpl: '%COND %MODE 반복하기',
-    params: { COND: { kind: 'boolean' }, MODE: { kind: 'dropdown', options: [['이(가) 될 때까지', 'until'], ['인 동안', 'while']], def: 'until' } },
+    params: { COND: { kind: 'boolean' }, MODE: { kind: 'dropdown', options: [['이 될 때까지', 'until'], ['인 동안', 'while']], def: 'until' } },
     code: { entryPy: (p) => (p.MODE === 'until' ? `while not (${p.COND}):\n\${BODY}` : `while ${p.COND}:\n\${BODY}`),
             py: (p) => (p.MODE === 'until' ? `while not (${p.COND}):\n\${BODY}` : `while ${p.COND}:\n\${BODY}`) } },
   { id: 'stop_repeat', cat: 'flow', shape: 'stack', tpl: '반복 중단하기', params: {},
@@ -62,7 +65,7 @@ export const ENTRY_COMMON_BLOCKS = [
     params: { COND: { kind: 'boolean' } },
     code: { entryPy: 'while not (${COND}):\n    Entry.wait_for_sec(0.05)', py: 'wait_until(lambda: ${COND})' } },
   { id: 'stop_object', cat: 'flow', shape: 'stack', tpl: '%TARGET 코드 멈추기',
-    params: { TARGET: { kind: 'dropdown', options: [['모든', 'all'], ['이', 'thisOnly'], ['자신의', 'thisObject'], ['이 오브젝트의 다른', 'thisThing']], def: 'all' } },
+    params: { TARGET: { kind: 'dropdown', options: [['모든', 'all'], ['자신의', 'thisObject'], ['이', 'thisOnly'], ['자신의 다른', 'thisThing'], ['다른 오브젝트의', 'otherThing']], def: 'all' } },
     code: { entryPy: 'Entry.stop_code("${TARGET}")', py: 'raise SystemExit  # 코드 멈추기' } },
 
   // ---------------- 판단 ----------------
@@ -145,31 +148,31 @@ export const ENTRY_COMMON_BLOCKS = [
     params: { VAL: { kind: 'value', def: 0 } }, aiOnly: true,
     code: { entryPy: '# [AI 블록] 비디오 투명도 ${VAL}', py: '# [AI] 비디오 투명도 ${VAL}' } },
   { id: 'ai_recognition_toggle', cat: 'ai', shape: 'stack', tpl: '%MODEL 인식 %ACT',
-    params: { MODEL: { kind: 'dropdown', options: [['사람', 'pose'], ['얼굴', 'face'], ['손', 'hand'], ['사물', 'object']], def: 'hand' }, ACT: { kind: 'dropdown', options: [['시작하기', 'on'], ['중지하기', 'off']], def: 'on' } }, aiOnly: true,
+    params: { MODEL: { kind: 'dropdown', fixed: true, options: [['사람', 'pose'], ['얼굴', 'face'], ['손', 'hand'], ['사물', 'object']], def: 'hand' }, ACT: { kind: 'dropdown', options: [['시작하기', 'on'], ['중지하기', 'off']], def: 'on' } }, aiOnly: true,
     code: { entryPy: '# [AI 블록] ${MODEL:label} 인식 ${ACT:label}', py: '# [AI] ${MODEL:label} 인식 ${ACT:label} (엔트리 비디오 감지)' } },
   { id: 'ai_recognition_show', cat: 'ai', shape: 'stack', tpl: '인식한 %MODEL %MODE',
-    params: { MODEL: { kind: 'dropdown', options: [['사람', 'pose'], ['얼굴', 'face'], ['손', 'hand'], ['사물', 'object']], def: 'hand' }, MODE: { kind: 'dropdown', options: [['보이기', 'on'], ['숨기기', 'off']], def: 'on' } }, aiOnly: true,
+    params: { MODEL: { kind: 'dropdown', fixed: true, options: [['사람', 'pose'], ['얼굴', 'face'], ['손', 'hand'], ['사물', 'object']], def: 'hand' }, MODE: { kind: 'dropdown', options: [['보이기', 'on'], ['숨기기', 'off']], def: 'on' } }, aiOnly: true,
     code: { entryPy: '# [AI 블록] 인식한 ${MODEL:label} ${MODE:label}', py: '# [AI] 인식한 ${MODEL:label} ${MODE:label}' } },
-  { id: 'ai_is_recognized', cat: 'ai', shape: 'boolean', tpl: '%MODEL 인식이 되었는가?',
-    params: { MODEL: { kind: 'dropdown', options: [['사람', 'pose'], ['얼굴', 'face'], ['손', 'hand'], ['사물', 'object']], def: 'hand' } }, aiOnly: true,
-    code: { entryPy: 'ai_recognized("${MODEL:label}")', py: 'ai_recognized("${MODEL:label}")  # [AI] 엔트리 인식 결과' } },
-  { id: 'ai_recognized_count', cat: 'ai', shape: 'value', tpl: '인식한 %MODEL 의 수',
-    params: { MODEL: { kind: 'dropdown', options: [['사람', 'pose'], ['얼굴', 'face'], ['손', 'hand'], ['사물', 'object']], def: 'face' } }, aiOnly: true,
+  { id: 'ai_is_recognized', cat: 'ai', shape: 'boolean', tpl: '%MODEL 인식했는가?',
+    params: { MODEL: { kind: 'dropdown', fixed: true, options: [['사람을', 'pose'], ['얼굴을', 'face'], ['손을', 'hand'], ['사물을', 'object']], def: 'hand' } }, aiOnly: true,
+    code: { entryPy: 'ai_recognized("${MODEL}")', py: 'ai_recognized("${MODEL}")  # [AI] 엔트리 인식 결과' } },
+  { id: 'ai_recognized_count', cat: 'ai', shape: 'value', tpl: '인식한 %MODEL의 수',
+    params: { MODEL: { kind: 'dropdown', fixed: true, options: [['사람', 'pose'], ['얼굴', 'face'], ['손', 'hand'], ['사물', 'object']], def: 'face' } }, aiOnly: true,
     code: { entryPy: 'ai_count("${MODEL:label}")', py: 'ai_count("${MODEL:label}")' } },
   { id: 'ai_hand_side', cat: 'ai', shape: 'boolean', tpl: '%N 번째 손이 %SIDE 인가?',
     params: { N: { kind: 'dropdown', options: [['1', '1'], ['2', '2']], def: '1' }, SIDE: { kind: 'dropdown', options: [['오른손', 'right'], ['왼손', 'left']], def: 'right' } }, aiOnly: true,
     code: { entryPy: 'ai_hand_side(${N}, "${SIDE:label}")', py: 'ai_hand_side(${N}, "${SIDE:label}")  # [AI] 손 인식' } },
   { id: 'ai_hand_gesture', cat: 'ai', shape: 'boolean', tpl: '%N 번째 손의 모양이 %G 인가?',
-    params: { N: { kind: 'dropdown', options: [['1', '1'], ['2', '2']], def: '1' }, G: { kind: 'dropdown', options: [['편 손', 'open'], ['주먹', 'fist'], ['엄지 위로', 'thumbs_up'], ['엄지 아래로', 'thumbs_down'], ['브이', 'victory'], ['가리킨 손', 'point'], ['사랑해', 'iloveyou']], def: 'open' } }, aiOnly: true,
+    params: { N: { kind: 'dropdown', options: [['1', '1'], ['2', '2']], def: '1' }, G: { kind: 'dropdown', options: [['쥔 손', 'fist'], ['편 손', 'open'], ['가리킨 손', 'point'], ['엄지 아래로', 'thumbs_down'], ['엄지 위로', 'thumbs_up'], ['브이 사인', 'victory'], ['사랑해', 'iloveyou']], def: 'open' } }, aiOnly: true,
     code: { entryPy: 'ai_hand_gesture(${N}, "${G:label}")', py: 'ai_hand_gesture(${N}, "${G:label}")  # [AI] 손 모양 인식' } },
   { id: 'ai_face_attr', cat: 'ai', shape: 'value', tpl: '%N 번째 얼굴의 %ATTR',
-    params: { N: { kind: 'dropdown', options: [['1', '1'], ['2', '2']], def: '1' }, ATTR: { kind: 'dropdown', options: [['성별', 'gender'], ['나이', 'age'], ['감정', 'emotion']], def: 'emotion' } }, aiOnly: true,
+    params: { N: { kind: 'dropdown', options: [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], def: '1' }, ATTR: { kind: 'dropdown', options: [['성별', 'gender'], ['나이', 'age'], ['감정', 'emotion']], def: 'emotion' } }, aiOnly: true,
     code: { entryPy: 'ai_face("${ATTR:label}", ${N})', py: 'ai_face("${ATTR:label}", ${N})  # [AI] 얼굴 인식' } },
   { id: 'ai_face_emotion_is', cat: 'ai', shape: 'boolean', tpl: '%N 번째 얼굴의 감정이 %E 인가?',
-    params: { N: { kind: 'dropdown', options: [['1', '1'], ['2', '2']], def: '1' }, E: { kind: 'dropdown', options: [['행복', 'happy'], ['슬픔', 'sad'], ['화남', 'angry'], ['놀람', 'surprised'], ['무표정', 'neutral']], def: 'happy' } }, aiOnly: true,
+    params: { N: { kind: 'dropdown', options: [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], def: '1' }, E: { kind: 'dropdown', options: [['분노', 'angry'], ['혐오', 'disgusted'], ['두려움', 'fearful'], ['행복', 'happy'], ['무표정', 'neutral'], ['슬픔', 'sad'], ['놀람', 'surprised']], def: 'happy' } }, aiOnly: true,
     code: { entryPy: 'ai_face_emotion(${N}, "${E:label}")', py: 'ai_face_emotion(${N}, "${E:label}")  # [AI] 표정 인식' } },
   { id: 'ai_speech_recognize', cat: 'ai', shape: 'stack', tpl: '%LANG 음성 인식하기',
-    params: { LANG: { kind: 'dropdown', options: [['한국어', 'ko'], ['영어', 'en']], def: 'ko' } }, aiOnly: true,
+    params: { LANG: { kind: 'dropdown', options: [['한국어', 'ko'], ['영어', 'en'], ['일본어', 'ja']], def: 'ko' } }, aiOnly: true,
     code: { entryPy: '# [AI 블록] ${LANG:label} 음성 인식하기', py: 'speech_text = ai_listen("${LANG:label}")  # [AI] 음성 인식' } },
   { id: 'ai_speech_text', cat: 'ai', shape: 'value', tpl: '음성을 문자로 바꾼 값', params: {}, aiOnly: true,
     code: { entryPy: 'speech_text', py: 'speech_text' } },

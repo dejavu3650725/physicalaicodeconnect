@@ -194,7 +194,7 @@ export function blockCaption(platformKey, node) {
     const pdef = def.params[key];
     const v = node.params?.[key];
     if (!pdef) return '';
-    if (pdef.kind === 'dropdown') return (pdef.options.find((o) => o[1] === v) || [v])[0] + '▼';
+    if (pdef.kind === 'dropdown') return (pdef.options.find((o) => o[1] === v) || [v])[0] + (pdef.fixed ? '' : '▼');
     if (v && typeof v === 'object') return `(${blockCaption(platformKey, v)})`;
     return `(${v})`;
   });

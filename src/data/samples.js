@@ -38,7 +38,7 @@ export const SAMPLES = {
           ] },
         ] }] },
       advanced: { goal: 'PC 카메라의 손 인식 결과로 로봇을 제어해요.', ctConcepts: ['인공지능 인식', '조건 분기', '추상화'], tryThis: '"엄지 위로"를 인식하면 배달 완료 노래를 연주하도록 블록을 추가해 보세요.',
-        explanation: '엔트리의 **인공지능 > 비디오 감지** 블록은 이미 학습된 AI예요. **손 인식 시작하기** 후 **1번째 손의 모양이 편 손인가?**를 판단해 "정지!" 신호로 쓰고, **주먹**이면 다시 출발해요. 우리가 규칙을 짜지 않아도 AI가 손 모양을 알아보는 것이 **기계학습**의 힘! 그런데 AI는 **틀리거나 못 알아볼 수 있어요.** 그래서 **손 인식이 되지 않으면** 멈추도록 한 갈래를 더 넣었어요. 움직이는 기계는 모를 때 멈추는 것이 안전해요.',
+        explanation: '엔트리의 **인공지능 > 비디오 감지** 블록은 이미 학습된 AI예요. **손 인식 시작하기** 후 **1번째 손의 모양이 편 손인가?**를 판단해 "정지!" 신호로 쓰고, **쥔 손**이면 다시 출발해요. 우리가 규칙을 짜지 않아도 AI가 손 모양을 알아보는 것이 **기계학습**의 힘! 그런데 AI는 **틀리거나 못 알아볼 수 있어요.** 그래서 **손 인식이 되지 않으면** 멈추도록 한 갈래를 더 넣었어요. 움직이는 기계는 모를 때 멈추는 것이 안전해요.',
         blocks: [{ type: 'when_run_button_click', params: {}, children: [
           { type: 'ai_video_toggle', params: { MODE: 'on' } },
           { type: 'ai_recognition_toggle', params: { MODEL: 'hand', ACT: 'on' } },
@@ -114,8 +114,8 @@ export const SAMPLES = {
             { type: '_if', params: { COND: cmp({ type: 'drone_value', params: { S: 'battery' } }, 'LESS', 20) }, children: [{ type: 'drone_led_mode', params: { COLOR: 'RED', MODE: 'FLICKER', VAL: 200 } }] },
           ] },
           { type: 'drone_landing', params: {} }] }] },
-      advanced: { goal: 'PC 카메라 손 인식 결과로 드론을 조종해요.', ctConcepts: ['인공지능 인식', '이벤트', '안전 설계'], tryThis: '"엄지 아래로"면 비상 착륙, "브이"면 LED 무지개가 켜지도록 확장해 보세요.',
-        explanation: '**손 인식 시작하기** 후 **편 손**이면 착륙, **주먹**이면 이륙! 인공지능이 손 모양을 판단하고, 드론은 그 결과에 따라 움직여요. 사람 대신 AI가 **조종사**가 되는 셈이죠. 안전을 위해 착륙 조건을 항상 먼저 확인하도록 순서를 짰어요. AI는 **못 알아볼 때도 있어요.** 손이 보이지 않으면 드론은 새 명령 없이 그 자리에 머물고, **빨간 불을 깜빡여** "지금은 신호를 못 봐요"라고 알려요.',
+      advanced: { goal: 'PC 카메라 손 인식 결과로 드론을 조종해요.', ctConcepts: ['인공지능 인식', '이벤트', '안전 설계'], tryThis: '"엄지 아래로"면 비상 착륙, "브이 사인"이면 LED 무지개가 켜지도록 확장해 보세요.',
+        explanation: '**손 인식 시작하기** 후 **편 손**이면 착륙, **쥔 손**이면 이륙! 인공지능이 손 모양을 판단하고, 드론은 그 결과에 따라 움직여요. 사람 대신 AI가 **조종사**가 되는 셈이죠. 안전을 위해 착륙 조건을 항상 먼저 확인하도록 순서를 짰어요. AI는 **못 알아볼 때도 있어요.** 손이 보이지 않으면 드론은 새 명령 없이 그 자리에 머물고, **빨간 불을 깜빡여** "지금은 신호를 못 봐요"라고 알려요.',
         blocks: [{ type: 'when_run_button_click', params: {}, children: [
           { type: 'ai_video_toggle', params: { MODE: 'on' } }, { type: 'ai_recognition_toggle', params: { MODEL: 'hand', ACT: 'on' } },
           { type: 'set_variable', params: { VAR: '비행중', VALUE: 0 } },
