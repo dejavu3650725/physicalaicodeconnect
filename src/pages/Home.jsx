@@ -160,7 +160,7 @@ export default function Home() {
               </div>
             </form>
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] font-bold text-slate-400">
-              <span><b className="stat text-white">{import.meta.env.VITE_BLOCK_COUNT || '369'}</b> 검증된 실제 블록</span>
+              <span><b className="stat text-white">{import.meta.env.VITE_BLOCK_COUNT || '369'}</b> 교구별 실제 블록</span>
               <span><b className="text-white">3</b> 단계 기초·기본·심화</span>
               <a href={href('/tutorial')} className="inline-flex items-center gap-1.5 text-lime-300 hover:text-lime-200"><Plug className="w-4 h-4" /> 교구 연결부터 하기</a>
             </div>
@@ -198,7 +198,7 @@ export default function Home() {
       {/* 어떻게 다른가 */}
       <section className="why rise">
         {[
-          { title: '블록 이름이 교구와 똑같습니다', body: '엔트리, 메이크코드 한국어 화면, 스파이크 앱에 적힌 이름을 그대로 목록으로 고정했습니다. 목록에 없는 블록은 쓰지 못합니다.' },
+          { title: '교구에 실제로 있는 블록만 씁니다', body: '엔트리 블록은 공개 소스와 하나씩 대조해 맞췄고, 메이크코드와 스파이크는 화면에 적힌 이름을 옮겨 목록으로 고정했습니다. 목록에 없는 블록은 쓰지 못합니다.' },
           { title: '코드는 블록에서 바꿔 냅니다', body: '코드를 새로 지어내지 않습니다. 조립한 블록을 엔트리 파이썬, MakeCode, SPIKE Python으로 그대로 옮기므로 없는 명령이 끼어들지 않습니다.' },
           { title: '안 되는 상상도 받아 줍니다', body: '“하늘을 나는 햄스터”처럼 교구로 못 하는 생각은 거절하지 않고, 그 교구의 센서와 출력으로 표현할 길을 보여 줍니다.' },
         ].map((f) => (
@@ -233,7 +233,7 @@ export default function Home() {
       <section>
         <div className="max-w-2xl"><h2 className="text-3xl md:text-5xl font-black tracking-tight mt-2">수업은 이렇게 흘러가요</h2></div>
         <ol className="flow rise">
-          {[['교구 연결', '체크포인트를 넘으며 5분 안에 연결합니다. 현장에서 자주 막히는 곳의 해결법도 있습니다.'], ['말 한 줄을 블록으로', '학생의 말이 기초·기본·심화 세 단계의 실제 블록 조립도가 됩니다.'], ['따라 조립', '큰 화면에 띄워 한 블록씩 같이 붙입니다. 코드로도 보고, 인쇄해 활동지로 씁니다.'], ['수업 흐름과 평가', '차시 계획과 평가 관점이 함께 나옵니다. 아이디어를 더하면 블록이 바뀝니다.']].map(([t, d], i) => (
+          {[['교구 연결', '체크포인트를 넘으며 5분 안에 연결합니다. 현장에서 자주 막히는 곳의 해결법도 있습니다.'], ['말 한 줄을 블록으로', '학생의 말이 기초·기본·심화 세 단계의 실제 블록 조립도가 됩니다.'], ['따라 조립하고 스스로 고치기', '한 블록씩 따라 붙이고, 돌리기 전에 예측합니다. 다르게 움직이면 점검 카드로 스스로 고칩니다. 햄스터는 화면에서 먼저 돌려 봅니다.'], ['수업 흐름과 평가', '차시 계획과 평가 관점이 함께 나옵니다. 아이디어를 더하면 블록이 바뀝니다.']].map(([t, d], i) => (
             <li key={t}><span className="flow-n">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>
           ))}
         </ol>

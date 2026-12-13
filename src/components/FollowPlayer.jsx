@@ -20,7 +20,7 @@ import { detectThinking } from '../lib/thinking.js';
  */
 
 const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } };
-const clean = (s) => { let t = String(s || '').replace(/▼/g, ''); for (let k = 0; k < 4; k += 1) t = t.replace(/\(([^()]*)\)/g, '$1'); return t.replace(/\s+/g, ' ').trim(); };
+
 const short = (s, n = 22) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 /** 꾸러미 색 짝짓기 줄 */

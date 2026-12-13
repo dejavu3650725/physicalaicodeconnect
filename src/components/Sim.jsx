@@ -139,11 +139,14 @@ export default function Sim({ platformKey, tree, hardware, onNext, nextLabel = '
             <rect width={ARENA.w * S} height={ARENA.h * S} rx="14" fill="#fff" />
             <rect width={ARENA.w * S} height={ARENA.h * S} rx="14" fill="url(#sim-grid)" />
             {track && <rect x={(track.cx - track.rx - track.r) * S} y={(track.cy - track.ry - track.r) * S} width={(track.rx + track.r) * 2 * S} height={(track.ry + track.r) * 2 * S} rx={track.r * S} fill="none" stroke="#0b1220" strokeWidth={1.8 * S} />}
+            <circle cx={st.trail[0][0] * S} cy={st.trail[0][1] * S} r="26" fill="none" stroke="#94a3b8" strokeWidth="2" strokeDasharray="4 6" />
             <polyline points={st.trail.map(([x, y]) => `${(x * S).toFixed(1)},${(y * S).toFixed(1)}`).join(' ')} fill="none" stroke="#84cc16" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" opacity=".85" />
             {world.current.obstacles.map((b, i) => (
               <g key={i} className="sim-box" onPointerDown={down(i)}>
                 <rect x={b.x * S} y={b.y * S} width={b.w * S} height={b.h * S} rx="8" fill="#0b1220" />
                 <rect x={b.x * S + 5} y={b.y * S + 5} width={b.w * S - 10} height={b.h * S - 10} rx="5" fill="none" stroke="rgba(255,255,255,.22)" strokeWidth="2" strokeDasharray="5 6" />
+                {[-1, 0, 1].map((k) => <circle key={k} cx={(b.x + b.w / 2) * S} cy={(b.y + b.h / 2) * S + k * 9} r="2.2" fill="rgba(255,255,255,.5)" />)}
+                {!began && <text className="sim-hint" x={(b.x + b.w / 2) * S} y={b.y * S - 10} textAnchor="middle">끌어서 옮겨요</text>}
               </g>
             ))}
             {needs.prox && [ray(sens.leftProximity), ray(sens.rightProximity)].map((r, i) => <line key={i} x1={r.x1} y1={r.y1} x2={r.x2} y2={r.y2} stroke={r.hot ? '#ef4444' : '#38bdf8'} strokeWidth={r.hot ? 3 : 2} strokeDasharray="3 7" strokeLinecap="round" opacity={r.hot ? 0.95 : 0.55} />)}
@@ -152,6 +155,7 @@ export default function Sim({ platformKey, tree, hardware, onNext, nextLabel = '
               <rect x={-HAM.L * S / 2 + 4} y={-HAM.W * S / 2 - 4} width="20" height="7" rx="3" fill="#0b1220" />
               <rect x={-HAM.L * S / 2 + 4} y={HAM.W * S / 2 - 3} width="20" height="7" rx="3" fill="#0b1220" />
               <rect x={-HAM.L * S / 2} y={-HAM.W * S / 2} width={HAM.L * S} height={HAM.W * S} rx="9" fill="#fff" stroke="#0b1220" strokeWidth="2.5" />
+              <rect x={-HAM.L * S / 2 + 5} y={-HAM.W * S / 2 + 5} width="9" height={HAM.W * S - 10} rx="4" fill={hardware?.color || '#8ad000'} opacity=".9" />
               <path d={`M ${HAM.L * S / 2 - 15} -5 L ${HAM.L * S / 2 - 7} 0 L ${HAM.L * S / 2 - 15} 5`} fill="none" stroke="#0b1220" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
               <circle cx={HAM.L * S / 2 - 6} cy={-HAM.W * S / 2 + 7} r="4.5" stroke="#0b1220" strokeWidth="1.5" style={glow(st.ledL)} />
               <circle cx={HAM.L * S / 2 - 6} cy={HAM.W * S / 2 - 7} r="4.5" stroke="#0b1220" strokeWidth="1.5" style={glow(st.ledR)} />
@@ -161,6 +165,7 @@ export default function Sim({ platformKey, tree, hardware, onNext, nextLabel = '
           {st.say && <p className={`sim-say ${st.think ? 'think' : ''}`} style={{ left: `${(st.x / ARENA.w) * 100}%`, top: `${(st.y / ARENA.h) * 100}%` }}>{st.say}</p>}
           {st.buzz > 0 && <p className="sim-say beep" style={{ left: `${(st.x / ARENA.w) * 100}%`, top: `${(st.y / ARENA.h) * 100}%` }}>삐</p>}
           {needs.ai && <p className={`sim-cam ${st.cam ? 'on' : ''}`}><i />{st.cam ? '카메라 켜짐' : '카메라 꺼짐'}{st.rec.hand ? ' · 손 인식 중' : ''}</p>}
+          {finished && <p className="sim-end">끝까지 실행했어요 <b>{st.t.toFixed(1)}초</b><b>{st.dist.toFixed(1)}cm</b></p>}
           {!began && <button type="button" className="sim-start" onClick={toggle}><Play className="w-7 h-7" /><span>눌러서 실행</span></button>}
         </div>
       </div>

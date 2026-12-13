@@ -140,7 +140,7 @@ export default function CodeConnect({ route }) {
             <label className="text-lg font-extrabold flex items-center gap-2"><Blocks className="w-6 h-6 text-amber-400" /> {hw.short}로 어떤 로봇·인공지능을 만들고 싶나요?</label>
             <div className="flex flex-col md:flex-row gap-3">
               <input className="input text-lg flex-1" value={idea} onChange={(e) => setIdea(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) { e.preventDefault(); generate(); } }} enterKeyHint="go" aria-label="만들고 싶은 로봇·인공지능 아이디어" placeholder={`예: ${hw.ideas[0]}`} />
-              <button onClick={generate} disabled={busy || !idea.trim()} className="btn btn-primary text-base shrink-0">{busy ? <><span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> 설계 중…</> : <><Bot className="w-5 h-5" /> 블록코딩 로직 뚝딱!</>}</button>
+              <button onClick={generate} disabled={busy || !idea.trim()} className="btn btn-primary text-base shrink-0">{busy ? <><span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> 설계 중…</> : <><Bot className="w-5 h-5" /> 블록으로 만들기</>}</button>
             </div>
             <div className="flex flex-wrap gap-2">
               {hw.ideas.map((s) => <button key={s} onClick={() => setIdea(s)} className="chip hover:bg-slate-200 transition cursor-pointer">{s}</button>)}
