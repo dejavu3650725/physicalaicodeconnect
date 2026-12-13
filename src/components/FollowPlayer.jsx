@@ -104,8 +104,8 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
   const P = preps.length;
   const B = steps.length; // 붙일 블록 수
   const n = P + B; // 준비 걸음 + 블록
-  const [startDone, setStartDone] = useState(startAt === 'quiz'); // 도전 과제로 바로 들어왔는가
-  const [at, setAt] = useState(startAt === 'quiz' ? n + 1 : 0); // 지나온 걸음 수. 0 = 시작 전, 1..P = 준비, P+1..n = 블록, n+1 = 해낸 것
+  const [startDone, setStartDone] = useState(startAt === 'quiz' || startAt === 'sim'); // 도전 과제로 바로 들어왔는가
+  const [at, setAt] = useState(startAt === 'quiz' || startAt === 'sim' ? n + 1 : 0); // 지나온 걸음 수. 0 = 시작 전, 1..P = 준비, P+1..n = 블록, n+1 = 해낸 것
   const [auto, setAuto] = useState(false);
   const [rest, setRest] = useState(false); // 자동 재생이 쉬어 가는 중
   const [zoom, setZoom] = useState(1);
@@ -245,7 +245,7 @@ export default function FollowPlayer({ platformKey, blocks, title = '', levelNam
           </>
         ) : (
           <LearnFlow key={startDone ? 'quiz' : 'flow'} platformKey={platformKey} blocks={blocks} title={title} levelName={levelName} goal={goal} tryThis={tryThis} hardware={hardware} thinks={thinks} lines={lines} blockCount={B}
-            start={startDone ? 'wins' : 'predict'} onRestart={() => { setAuto(false); setStartDone(false); setAt(0); }} onClose={onClose} />
+            start={startDone ? (startAt === 'sim' ? 'sim' : 'wins') : 'predict'} onRestart={() => { setAuto(false); setStartDone(false); setAt(0); }} onClose={onClose} />
         )}
       </section>
       {pos && !done && at > P && (

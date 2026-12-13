@@ -1,7 +1,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Camera, Check, ChevronLeft, HelpCircle, Lightbulb, RotateCcw, Users, Wrench } from 'lucide-react';
+import { ArrowRight, Camera, Check, ChevronLeft, HelpCircle, Lightbulb, Play, RotateCcw, Users, Wrench } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
 import { CtTile } from './CtElements.jsx';
+import Sim, { canSim } from './Sim.jsx';
 import { PLATFORMS } from '../blocks/engine.js';
 import { thColor, thOf } from '../lib/thinking.js';
 import { aiFallback, blankQuizzes, bugQuiz, fixCards, markTree, orderQuiz, predictQuiz, splitForSheet, tagTree } from '../lib/learn.js';
@@ -206,7 +207,7 @@ export default function LearnFlow({ platformKey, blocks, title, levelName, goal,
   const order = useMemo(() => orderQuiz(platformKey, tree, seed), [platformKey, tree, seed]);
   const fallback = useMemo(() => aiFallback(platformKey, blocks), [platformKey, blocks]);
 
-  const [phase, setPhase] = useState(start === 'predict' && !pq ? 'run' : start);
+  const [phase, setPhase] = useState(start === 'predict' && !pq ? (canSim(platformKey) ? 'sim' : 'run') : start === 'sim' && !canSim(platformKey) ? 'wins' : start);
   const [log, setLog] = useState({ predict: null, run: null, fixed: '', quiz: {} });
   const [chosen, setChosen] = useState(-1); // 예측에서 고른 보기
   const [sym, setSym] = useState(null); // 고른 증상
@@ -218,7 +219,8 @@ export default function LearnFlow({ platformKey, blocks, title, levelName, goal,
   const [firstView] = useState(start === 'predict'); // 따라 조립에서 막 넘어온 첫 화면인가 (예측 화면에 있는 동안만 쓴다)
   useEffect(() => { if (chosen < 0) return undefined; const t = setTimeout(() => setReveal(true), calm() ? 0 : 520); return () => clearTimeout(t); }, [chosen]);
   const QUIZ = { blank: '빈칸 채우기', bug: '틀린 블록 찾기', order: '순서 맞추기' };
-  const steps = [pq && { k: 'predict', t: '예측하기' }, { k: 'run', t: `${hardware?.name || '교구'}에서 실행` }, (phase === 'fix' || log.run === 'fixed' || log.run === 'diff') && { k: 'fix', t: '스스로 고치기' }, { k: 'wins', t: '오늘 해낸 것' }].filter(Boolean);
+  const sim = canSim(platformKey);
+  const steps = [pq && { k: 'predict', t: '예측하기' }, sim && { k: 'sim', t: '화면에서 실행' }, { k: 'run', t: `${hardware?.name || '교구'}에서 실행` }, (phase === 'fix' || log.run === 'fixed' || log.run === 'diff') && { k: 'fix', t: '스스로 고치기' }, { k: 'wins', t: '오늘 해낸 것' }].filter(Boolean);
   const at = Math.max(0, steps.findIndex((x) => x.k === phase));
 
   const view = () => {
@@ -236,7 +238,7 @@ export default function LearnFlow({ platformKey, blocks, title, levelName, goal,
             {picked && (
               <>
                 <p className={`ln-say ${picked.ok ? 'ok' : 'tip'}`}>{picked.ok ? <Check className="w-5 h-5" strokeWidth={3} /> : <Lightbulb className="w-5 h-5" />}<span><b>{picked.ok ? '조립도와 같은 예측이에요.' : '조립도는 이렇게 말해요.'}</b> {pq.why} 오른쪽에 켜진 블록을 봐요.</span></p>
-                <button type="button" className="ln-go" onClick={() => setPhase('run')}>교구에서 확인하러 가기 <ArrowRight className="w-4 h-4" /></button>
+                <button type="button" className="ln-go" onClick={() => setPhase(sim ? 'sim' : 'run')}>{sim ? '화면에서 먼저 돌려 보기' : '교구에서 확인하러 가기'} <ArrowRight className="w-4 h-4" /></button>
               </>
             )}
             {!picked && <p className="ln-sub">맞히는 문제가 아니에요. 미리 생각해 두면, 돌렸을 때 무엇이 다른지 보여요.</p>}
@@ -245,6 +247,8 @@ export default function LearnFlow({ platformKey, blocks, title, levelName, goal,
         </div>
       );
     }
+
+    if (phase === 'sim' && sim) return <Sim platformKey={platformKey} tree={tree} hardware={hardware} onNext={() => setPhase(log.run ? 'wins' : 'run')} nextLabel={log.run ? '돌아가기' : `${hardware?.name || '교구'}에서 확인하러 가기`} />;
 
     if (phase === 'run') {
       return (
@@ -257,7 +261,7 @@ export default function LearnFlow({ platformKey, blocks, title, levelName, goal,
               <button type="button" className="same" onClick={() => { setLog((l) => ({ ...l, run: 'same' })); setPhase('wins'); }}><Check strokeWidth={3} /><span><b>조립도대로 됐어요</b><em>다음으로 가요</em></span></button>
               <button type="button" className="diff" onClick={() => { setLog((l) => ({ ...l, run: 'diff' })); setPhase('fix'); }}><Wrench /><span><b>다르게 됐어요</b><em>스스로 고쳐 봐요</em></span></button>
             </div>
-            <button type="button" className="ln-skip" onClick={() => setPhase('wins')}>지금은 교구가 없어요. 건너뛰기</button>
+            <p className="ln-links">{sim && <button type="button" onClick={() => setPhase('sim')}>화면에서 다시 돌려 보기</button>}<button type="button" onClick={() => setPhase('wins')}>지금은 교구가 없어요. 건너뛰기</button></p>
           </div>
           <Stage watch="run"><BlockCanvas platformKey={platformKey} blocks={pq ? markTree(tree, { [pq.focus]: 'good' }) : tree} showCategory={false} animate={false} /></Stage>
         </div>
@@ -346,7 +350,8 @@ export default function LearnFlow({ platformKey, blocks, title, levelName, goal,
         )}
         <div className="fp-done-btns">
           <button type="button" className="go" onClick={() => setPhase('sheet')}><Camera className="w-4 h-4" /> 제출용 한 장 보기</button>
-          {log.run !== 'same' && log.run !== 'fixed' && <button type="button" onClick={() => setPhase(pq && !log.predict ? 'predict' : 'run')}>교구에서 돌려 보기</button>}
+          {sim && <button type="button" onClick={() => setPhase('sim')}><Play className="w-4 h-4" /> 가상 주행</button>}
+        {log.run !== 'same' && log.run !== 'fixed' && <button type="button" onClick={() => setPhase(pq && !log.predict ? 'predict' : 'run')}>교구에서 돌려 보기</button>}
           <button type="button" onClick={onRestart}><RotateCcw className="w-4 h-4" /> 처음부터 다시</button>
           <button type="button" onClick={onClose}>조립도로 돌아가기</button>
         </div>

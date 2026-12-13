@@ -4,6 +4,8 @@ import KitIcon, { KitTile, LevelBars } from './KitIcon.jsx';
 import { Layers, Code2, ListOrdered, Settings2, MessageSquareText, Lightbulb, Send, CheckCircle2, AlertTriangle, Globe2, ArrowRightLeft, Printer, RefreshCw, ShieldCheck, Maximize2, Minimize2, Play, ChevronLeft, ChevronRight, PartyPopper } from 'lucide-react';
 import BlockCanvas from './BlockCanvas.jsx';
 import FollowPlayer, { CatLegend } from './FollowPlayer.jsx';
+import { canSim } from './Sim.jsx';
+import { Bot } from 'lucide-react';
 import CodePanel from './CodePanel.jsx';
 import ShareBar from './ShareBar.jsx';
 import { blockCaption, compileTree, countBlocks, getBlockDef, PLATFORMS } from '../blocks/engine.js';
@@ -183,6 +185,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
               <span className="blk-acts no-print">
             <button onClick={() => setFollow('play')} className="btn btn-dark !py-2 !px-3.5 text-sm no-print" title="한 블록씩 따라 붙이고, 돌려 보고, 스스로 고쳐요"><Play className="w-4 h-4" /> 따라 조립</button>
             <button onClick={() => setFollow('quiz')} className="btn btn-ghost !py-2 !px-3.5 text-sm no-print" title="빈칸 · 틀린 블록 찾기 · 순서 맞추기 — 혼자서 풀고 바로 확인해요"><Puzzle className="w-4 h-4" /> 스스로 도전</button>
+            {canSim(platformKey) && <button onClick={() => setFollow('sim')} className="btn btn-ghost !py-2 !px-3.5 text-sm no-print" title="교구에 올리기 전에 화면에서 먼저 돌려 봐요"><Bot className="w-4 h-4" /> 가상 주행</button>}
               </span>
             </div>
           </div>
