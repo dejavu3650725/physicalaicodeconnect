@@ -132,7 +132,7 @@ export default function ResultView({ hardware, platformKey, result, onFeedback, 
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-extrabold text-slate-900">{L?.full} 목표</span>
             <span className="text-slate-700">{lv.goal}</span>
-            <span className="ml-auto flex items-center gap-2">
+            <span className="ml-auto flex flex-wrap items-center gap-2">
               {check && (check.ok
                 ? <span className="chip bg-white text-emerald-700 border-emerald-200"><ShieldCheck className="w-3.5 h-3.5" /> 단계 규칙 통과</span>
                 : <span className="chip bg-white text-amber-700 border-amber-200"><AlertTriangle className="w-3.5 h-3.5" /> 규칙 미충족 {check.hard.length}</span>)}

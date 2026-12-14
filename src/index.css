@@ -937,3 +937,8 @@ h1, h2, h3 { word-break: keep-all; text-wrap: balance; }
   .hero-fit { padding-top: 24px; padding-bottom: 24px; }
   .hero-fit .demo-canvas, .hero-fit .demo-wait { min-height: 150px; }
 }
+
+/* 좁은 전화기(폴드 겉 화면 등) — 첫 화면 제목 둘째 줄이 잘리지 않게 */
+@media (max-width: 374px) {
+  .hero .hero-h { font-size: clamp(1.5rem, 8.2vw, 2rem); }
+}
