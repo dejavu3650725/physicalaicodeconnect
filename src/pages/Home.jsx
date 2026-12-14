@@ -140,8 +140,8 @@ export default function Home() {
   return (
     <div className="space-y-24 pb-10">
       {/* HERO — 말 한 줄 → 진짜 블록 */}
-      <section className="hero rounded-[28px] sm:rounded-[36px] -mt-4 px-5 sm:px-8 md:px-14 pt-12 pb-12 md:pt-16 md:pb-16">
-        <div className="relative grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,.92fr)] gap-10 lg:gap-12 items-center">
+      <section className="hero hero-fit rounded-[28px] sm:rounded-[36px] -mt-4 px-5 sm:px-8 md:px-14 pt-12 pb-12 md:pt-14 md:pb-14 lg:pt-9 lg:pb-9">
+        <div className="hero-grid relative grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,.92fr)] gap-10 lg:gap-12 items-center">
           <div className="fade-up min-w-0">
             <p className="text-[12.5px] font-bold text-slate-400 [word-break:keep-all]">서울특별시교육청 AI피지컬컴퓨팅융합교육연구회 · 학교자율시간 프로그램</p>
             <h1 className="hero-h mt-4 text-[2rem] sm:text-[3.2rem] xl:text-[3.5rem] font-black leading-[1.1] tracking-tight"><span className="hl"><span>학생의 말 한 줄이</span></span><span className="hl"><span className="whitespace-nowrap" style={{ animationDelay: '.14s' }}><span className="text-lime-300">진짜 교구 블록</span>이 됩니다</span></span></h1>
